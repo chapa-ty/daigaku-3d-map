@@ -420,15 +420,24 @@ const focus=id=>{const P=O[id].b.parts,bb=[1e9,-1e9,1e9,-1e9];let H=0;P.forEach(
 const choose=id=>{if(!names)return;pick(id);if(id){size();focus(id)}};
 // 画面: 1本指(ドラッグ)で向きを変える。2本指やホイールで前後に進む
 cv.setAttribute('aria-label',INFO.campus+'の3Dモデル。W A S D で移動、E と Q で上昇と下降');cv.tabIndex=0;const PT=new Map();let dn=null;
-// 2本指: 広げる・つまむで画面中央の地点へ近づく・離れる、ひねるとその地点を軸に回る
-let two=null;const pinch=()=>{const[a,b]=[...PT.values()],g=Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])),an=Math.atan2(b[1]-a[1],b[0]-a[0]),p=cam.position;
- if(!two){fly=null;push=0;vel.set(0,0,0);cam.updateMatrixWorld();const rc=new T.Raycaster();rc.setFromCamera({x:0,y:0},cam);const h=rc.intersectObjects([...PICK,...TOWN],false)[0],t=ctl.target,near=h&&h.distance<p.distanceTo(t);two={g,an,turn:0,c:near?h.point.clone():t.clone()};return}
- const d=p.distanceTo(two.c),k=Math.max(8,Math.min(1500,d*two.g/g)),m=d-k;if(d>8||m<0)step(dir.x*m,dir.y*m,dir.z*m);two.g=g;
- let r=Math.atan2(Math.sin(an-two.an),Math.cos(an-two.an));two.an=an;
- // 広げるだけのつもりの小さなひねりでは回さない
- if(!two.on){two.turn+=r;if(Math.abs(two.turn)<.12)r=0;else{two.on=1;r=0}}
- if(r){const x=p.x-two.c.x,z=p.z-two.c.z,c=Math.cos(-r),s=Math.sin(-r),X=two.c.x+x*c-z*s,Z=two.c.z+x*s+z*c;if((!hit(X,p.y,Z)||hit(p.x,p.y,p.z))&&X>BD[0]&&X<BD[1]&&Z>BD[2]&&Z<BD[3]){p.x=X;p.z=Z;YP[0]-=r}}
+// 画面中央の地点(焦点)を軸にした動き。pivot: 焦点を決める zoomBy: k倍の距離へ orbit: 真上から見て時計回りに景色を回す
+const pivot=()=>{fly=null;push=0;vel.set(0,0,0);cam.updateMatrixWorld();const rc=new T.Raycaster();rc.setFromCamera({x:0,y:0},cam);const h=rc.intersectObjects([...PICK,...TOWN],false)[0],t=ctl.target;return h&&h.distance<cam.position.distanceTo(t)?h.point.clone():t.clone()};
+const zoomBy=(c,k)=>{const d=cam.position.distanceTo(c),m=d-Math.max(8,Math.min(1500,d*k));if(d>8||m<0)step(dir.x*m,dir.y*m,dir.z*m)};
+const orbit=(o,r)=>{const p=cam.position,x=p.x-o.x,z=p.z-o.z,c=Math.cos(-r),s=Math.sin(-r),X=o.x+x*c-z*s,Z=o.z+x*s+z*c;if((!hit(X,p.y,Z)||hit(p.x,p.y,p.z))&&X>BD[0]&&X<BD[1]&&Z>BD[2]&&Z<BD[3]){p.x=X;p.z=Z;YP[0]-=r}};
+// 2本指: 広げる・つまむで近づく・離れる、ひねる・そろえて横に動かすと焦点を軸に回る。
+// ひねると横スライドは、先にはっきりした方だけを指を離すまで続ける
+let two=null;const pinch=()=>{const[a,b]=[...PT.values()],g=Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])),an=Math.atan2(b[1]-a[1],b[0]-a[0]),mx=(a[0]+b[0])/2;
+ if(!two){two={g,an,mx,turn:0,g0:g,mx0:mx,t0:0,mode:'',c:pivot()};return}
+ let r=Math.atan2(Math.sin(an-two.an),Math.cos(an-two.an));const dx=mx-two.mx,k=two.g/g;two.an=an;two.mx=mx;two.g=g;two.turn+=r;
+ if(!two.mode){const D=Math.abs(mx-two.mx0),A=Math.abs(two.turn-two.t0)*g/2,G=Math.abs(g-two.g0);
+  if(D>10&&A<D*.5&&G<D){two.mode='slide';two.g0=g}else if(Math.abs(two.turn)>.12&&A>=D*.5)two.mode='twist';else if(G>24){two.g0=g;two.mx0=mx;two.t0=two.turn}r=0}
+ // 横スライド中は、指の間隔が2割以上変わったときだけ拡大縮小もする
+ if(two.mode=='slide'){if(!two.zoom&&Math.abs(Math.log(g/two.g0))>.18)two.zoom=1;else if(two.zoom)zoomBy(two.c,k);orbit(two.c,-dx/Math.min(box.clientWidth,700)*Math.PI)}
+ else{zoomBy(two.c,k);if(r)orbit(two.c,r)}
  press();aim();busy(20)};
+// パソコンのタッチパッド: 2本指の横スライドで焦点を軸に回り、つまむ・広げるで拡大縮小。縦は今までどおり前後に進む
+let pad=null,padT=0;const wheel=e=>{const n=performance.now(),u=e.deltaMode?33:1,side=!e.ctrlKey&&Math.abs(e.deltaX)>Math.abs(e.deltaY);if(!side&&!e.ctrlKey)return pad=null,false;
+ if(!pad||n-padT>250)pad=pivot();padT=n;if(side)orbit(pad,Math.max(-.3,Math.min(.3,e.deltaX*u*.004)));else zoomBy(pad,Math.exp(Math.max(-30,Math.min(30,e.deltaY*u))*.01));press();aim();busy(20);return true};
 const far=()=>Math.max(6,Math.min(160,cam.position.y*.5));
 cv.addEventListener('pointerdown',e=>{cv.focus({preventScroll:true});try{cv.setPointerCapture(e.pointerId)}catch(_){}PT.set(e.pointerId,[e.clientX,e.clientY]);dn=PT.size==1?[e.clientX,e.clientY]:null;two=null});
 cv.addEventListener('pointermove',e=>{const o=PT.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];PT.set(e.pointerId,[e.clientX,e.clientY]);
@@ -436,7 +445,7 @@ cv.addEventListener('pointermove',e=>{const o=PT.get(e.pointerId);if(!o)return;c
  else if(PT.size==2)pinch()});
 const lost=e=>{PT.delete(e.pointerId);two=null};cv.addEventListener('pointercancel',e=>{lost(e);dn=null});
 cv.addEventListener('pointerup',e=>{const d=dn;lost(e);dn=null;if(!d||Math.hypot(e.clientX-d[0],e.clientY-d[1])>7)return;const r=cv.getBoundingClientRect(),rc=new T.Raycaster();cam.updateMatrixWorld();rc.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);if(!names)return;for(const i in O){const q=O[i].el;if(q.style.visibility!='visible')continue;const c=q.getBoundingClientRect();if(e.clientX>c.left-4&&e.clientX<c.right+4&&e.clientY>c.top-6&&e.clientY<c.bottom+6){choose(i);return}}const h=rc.intersectObjects([...PICK,...TOWN],false)[0];choose(h&&h.object.bid||null)});
-cv.addEventListener('wheel',e=>{if(document.activeElement!==cv&&!EL.classList.contains('full'))return;e.preventDefault();fly=null;push+=Math.max(-1,Math.min(1,-e.deltaY*(e.deltaMode?33:1)/100))*far()*.55},{passive:false});
+cv.addEventListener('wheel',e=>{if(document.activeElement!==cv&&!EL.classList.contains('full'))return;e.preventDefault();if(wheel(e))return;fly=null;push+=Math.max(-1,Math.min(1,-e.deltaY*(e.deltaMode?33:1)/100))*far()*.55},{passive:false});
 // キーボード
 const CODES=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
 addEventListener('keydown',e=>{if(!seenNow||!CODES.has(e.code)||e.ctrlKey||e.metaKey||e.altKey)return;const ae=document.activeElement,on=ae===cv||EL.classList.contains('full');if(!on&&(ae!==document.body||e.code.startsWith('Arrow')))return;if(e.code.startsWith('Arrow'))e.preventDefault();KEY.add(e.code);if(!e.code.startsWith('Shift'))fly=null});
