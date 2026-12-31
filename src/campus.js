@@ -519,7 +519,10 @@ const flat=t=>t.normalize('NFKC').toLowerCase().replace(/\s/g,''),ITEM=[...EL.qu
 const filter=()=>{const q=flat($('q').value);let n=0;for(const i of ITEM){const v=i.t.includes(q);i.li.hidden=!v;n+=v}EL.querySelectorAll('.c-find section').forEach(x=>x.hidden=!x.querySelector('li:not([hidden])'));$('none').hidden=n>0};
 $('q').addEventListener('input',filter);$('form').addEventListener('submit',e=>{e.preventDefault();const i=ITEM.find(i=>!i.li.hidden);if(i&&$('q').value.trim())i.b.click()});
 EL.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;if(!names)$('lb').click();open('');$('q').blur();choose(b.dataset.b)});
-$('tm').onchange=()=>setTime(+$('tm').value);$('lb').onclick=()=>{names=!names;$('lb').textContent=names?'建物名を隠す':'建物名を出す';pick(null)};pick(null);
+$('tm').onchange=()=>setTime(+$('tm').value);
+// 同じ大学の別のキャンパスへ。戻ってきたときに、選択が行き先のまま残らないようにする
+const camp=$('camp');if(camp){camp.onchange=()=>{location.href=camp.value};addEventListener('pageshow',()=>camp.querySelectorAll('option').forEach(o=>o.selected=o.defaultSelected))}
+$('lb').onclick=()=>{names=!names;$('lb').textContent=names?'建物名を隠す':'建物名を出す';pick(null)};pick(null);
 box.prepend(cv);size();view('all',1);tick(0);setTime(0);cv.style.visibility='hidden';await warm();cv.style.visibility='';$('tmw').hidden=false;
 // 操作の説明: 初めて開いたときに出す。マップを触るか「閉じる」で消え、「操作方法」でまた出る
 guide=v=>{$('guide').hidden=!v;if(!v)try{localStorage.setItem('campus-guide','1')}catch(_){}};{let old=null;try{old=localStorage.getItem('campus-guide')}catch(_){}if(!old)guide(true)}

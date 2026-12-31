@@ -65,6 +65,7 @@ footer{background:var(--ink);color:#fff;padding:36px max(5vw,16px) 44px}footer .
 .c-msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
 .campus button{cursor:pointer;min-height:44px;padding:4px 14px;background:#fff;border:0;font-weight:700;line-height:1.2}.campus button:hover{background:var(--foam2)}
 .c-bar{position:absolute;left:var(--e);top:12px;display:flex;background:#fff;align-items:stretch}.c-bar h1{font-size:16px;line-height:1.2;align-self:center;padding:0 6px;white-space:nowrap}.c-bar small{font-size:12px;font-weight:700;display:block}
+.c-camp{appearance:none;display:block;margin:-20px -6px -4px;padding:20px 24px 4px 6px;border:0;border-radius:0;color:var(--ink);font:inherit;cursor:pointer;background:linear-gradient(45deg,transparent 50%,var(--ink) 50%) right 11px bottom 10px/5px 5px no-repeat,linear-gradient(-45deg,transparent 50%,var(--ink) 50%) right 6px bottom 10px/5px 5px no-repeat}
 .c-bar [aria-expanded=true]{background:var(--ink);color:#fff}
 .c-tmw{position:absolute;right:12px;top:12px;background:#fff}.c-tmw::after{content:'';position:absolute;right:13px;top:18px;width:7px;height:7px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
 .c-tm{appearance:none;height:44px;min-width:84px;padding:0 32px 0 14px;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
@@ -83,4 +84,4 @@ footer{background:var(--ink);color:#fff;padding:36px max(5vw,16px) 44px}footer .
 .c-guide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px);padding:18px 22px;background:#fff;box-shadow:0 6px 24px #13242e40}.c-guide h2{font-size:18px}
 .c-guide dl{display:grid;grid-template-columns:auto auto;gap:6px 18px;margin:12px 0 16px;line-height:1.5}.c-guide dt{font-weight:700}.c-guide dd{margin:0}.campus .c-guide button{width:100%;border:1px solid var(--ink)}
 .campus.fine .c-sp,.campus:not(.fine) .c-pc{display:none}
-@media(max-width:600px){.c-bar h1{font-size:14px;padding:0 2px}.c-bar small{font-size:11px}.c-bar button{padding:4px 11px}.c-d{padding:12px 14px;max-height:36%;font-size:14px}.c-d h2{font-size:18px}.c-cr{font-size:11px}}
+@media(max-width:600px){.c-camp{padding-right:18px}.c-bar h1{font-size:14px;padding:0 2px}.c-bar small{font-size:11px}.c-bar button{padding:4px 11px}.c-d{padding:12px 14px;max-height:36%;font-size:14px}.c-d h2{font-size:18px}.c-cr{font-size:11px}}
