@@ -1,1 +1,1 @@
-{"name":"daigaku-3d-map","private":true,"type":"module","scripts":{"sample":"node scripts/make-sample.mjs","build":"node scripts/build.mjs","preview":"node scripts/build.mjs --preview"},"dependencies":{"esbuild":"^0.28.2","three":"^0.184.0"}}
+{"name":"daigaku-3d-map","private":true,"type":"module","scripts":{"sample":"node scripts/make-sample.mjs","build":"node scripts/build.mjs","preview":"node scripts/build.mjs --preview"},"dependencies":{"esbuild":"^0.28.2","three":"^0.184.0","three128":"npm:three@^0.128.0"}}

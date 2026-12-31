@@ -57,3 +57,32 @@ footer{background:var(--ink);color:#fff;padding:36px max(5vw,16px) 44px}footer .
 @media(max-width:860px){.hero,.tour,.empty,.area{grid-template-columns:minmax(0,1fr)}.hero{padding-left:0}.hero>div:first-child{padding:36px max(5vw,16px) 0}
 .hero .viewer,.tour .viewer{height:92vw;max-height:560px;min-height:340px}.side{padding:20px max(5vw,16px) 32px}}
 @media(max-width:600px){.two,.plan{grid-template-columns:minmax(0,1fr)}nav{gap:18px;font-size:15px}header{padding-block:6px}}
+/* 自由に飛び回れるキャンパス(src/campus.js) */
+.campus{display:grid;grid-template-columns:minmax(0,1fr) 360px;background:#fff;border-block:1px solid var(--line);scroll-margin-top:0}
+.c-main{display:flex;flex-direction:column;height:min(88vh,820px);min-height:480px}
+.c-v{flex:1;position:relative;background:#bcd6e6;overflow:hidden}.c-v canvas{position:absolute;inset:0;display:block;touch-action:none}
+.c-v canvas:focus{outline:none}.c-v canvas:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.c-msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+.campus button{cursor:pointer}
+.c-v button{position:absolute;right:12px;min-height:44px;padding:4px 12px;background:#fff;border:1px solid var(--line);font-size:14px;line-height:1.2}
+.c-v .c-lb{top:12px}.c-v .c-full{top:62px}.c-v .c-tm{top:12px;left:12px;right:auto;min-width:60px}
+.c-v .c-up,.c-v .c-down{width:52px;height:56px;padding:0;font-size:12px;font-weight:700;background:#ffffffd9;touch-action:none;user-select:none;-webkit-user-select:none}
+.c-v .c-up{bottom:76px}.c-v .c-down{bottom:14px}.c-v svg{display:block;margin:0 auto 2px}
+.c-stick{position:absolute;left:14px;bottom:14px;width:112px;height:112px;border-radius:50%;background:#ffffff8c;border:1px solid #13242e66;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.c-knob{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #13242e99;pointer-events:none}
+.c-labs span{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;visibility:hidden;line-height:1;background:#fff}
+.c-labs .b{font-size:12px;padding:4px 5px}.c-labs .a{font-size:14px;font-weight:700;padding:6px 8px;background:var(--ink);color:#fff}
+.c-labs .on{font-size:13px;font-weight:700;padding:5px 6px;background:var(--red);color:#fff}
+.c-views{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.c-views button{min-height:46px;padding:4px 0;border:0;border-right:1px solid var(--line);background:#fff;font-size:15px}.c-views button:hover{background:var(--foam2)}
+.c-views [aria-pressed=true]{background:var(--ink);color:#fff}
+.c-side{padding:20px max(5vw,16px) 28px 24px;max-height:min(88vh,820px);overflow-y:auto;font-size:15px}
+.c-hint{font-size:14px;color:var(--soft)}.c-d{margin:10px 0 18px;min-height:3.6em}
+.c-d.on{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}.c-d h2{font-size:21px}.c-d .m{color:var(--soft);font-size:14px;margin:4px 0}
+.c-d button{min-height:44px;padding:4px 14px;border:1px solid var(--ink);background:#fff;font-size:14px}
+.c-more h2{font-size:17px;margin:22px 0 6px}.c-more details{border-top:1px solid var(--line)}.c-more summary{min-height:44px;padding:8px 0;font-weight:700;cursor:pointer}.c-more details p{margin-bottom:10px}
+.c-more li button{width:100%;min-height:44px;padding:6px 0;text-align:left;border:0;background:none;font-weight:700;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:.3em}
+.c-more li button:hover,.c-more li [aria-pressed=true]{color:var(--red)}.c-more .note{margin-top:14px;overflow-wrap:anywhere}
+.campus.full{position:fixed;inset:0;z-index:50;border:0}.campus.full .c-main{height:100vh;height:100svh;min-height:0}.campus.full .c-side{max-height:100svh}
+@media(max-width:860px){.campus{grid-template-columns:minmax(0,1fr)}.c-main{height:72vh;height:72svh;min-height:400px}.c-side{padding:16px max(5vw,16px) 28px;max-height:none}.c-views button{font-size:13px}
+.campus.full{display:flex;flex-direction:column}.campus.full .c-main{flex:1;height:auto}.campus.full .c-side{flex:none;max-height:32svh;padding-block:10px}.campus.full .c-more,.campus.full .c-hint{display:none}.campus.full .c-d{margin:0}}

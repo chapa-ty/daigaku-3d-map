@@ -11,7 +11,12 @@ const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
 
 const AREAS = {'北海道・東北':'北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県','関東':'茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県','中部':'新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県','近畿':'三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県','中国・四国':'鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県','九州・沖縄':'福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'};
 const KINDS = ['国立', '公立', '私立'];
-const loadMap = id => { const d = `data/maps/${id}`; return existsSync(`${d}/map.json`) && existsSync(`${d}/model.glb`) ? JSON.parse(rd(`${d}/map.json`, 'utf8')) : null; };
+// キャンパスを飛び回れる大学は campus.json、見本のような小さな模型は model.glb を置く
+const isCampus = id => existsSync(`data/maps/${id}/campus.json`);
+const loadMap = id => { const d = `data/maps/${id}`; if (!existsSync(`${d}/map.json`) || !(isCampus(id) || existsSync(`${d}/model.glb`))) return null;
+  const m = JSON.parse(rd(`${d}/map.json`, 'utf8'));
+  return isCampus(id) ? {...m, buildings: JSON.parse(rd(`${d}/campus.json`, 'utf8')).b.map(({id, name, text}) => ({id, name, text}))} : m; };
+const mapFiles = id => isCampus(id) ? ['campus.json', 'town.json', 'ground.jpg'].filter(f => existsSync(`data/maps/${id}/${f}`)) : ['model.glb'];
 // 列: ID / 大学名 / 都道府県 / 公式サイト / grad=大学院だけの大学 / 公立・私立（空欄は国立）
 const unis = rd('data/universities.tsv', 'utf8').trim().split('\n').map(l => {
   const [id, name, pref, url, grad, kind] = l.split('\t');
@@ -24,10 +29,19 @@ const live = unis.filter(u => u.map);
 
 const viewer = (id, up) => `<div class="viewer" data-map="${id}" data-model="${up}maps/${id}/model.glb"><p class="load">3Dマップを読み込み中</p><span class="tip" hidden></span>
 <div class="zoom"><button type="button" data-zoom="-" aria-label="縮小">−</button><button type="button" data-zoom="0">全体</button><button type="button" data-zoom="+" aria-label="拡大">＋</button></div></div>`;
-const data = (id, m) => `<script type="application/json" id="map-${id}">${json(m)}</script>`;
+const data = (id, m) => `<script type="application/json" id="map-${id}">${json(isCampus(id) ? {...m, buildings: undefined, note: undefined, credit: undefined} : m)}</script>`;
 const tour = (id, m, up) => `<section class="tour" data-tour>${viewer(id, up)}<div class="side"><div class="seg" role="group" aria-label="見る人で建物を絞る">${[['', 'すべて'], ['学部', '学部'], ['大学院', '大学院']].map(([v, t]) => `<button type="button" data-use="${v}" aria-pressed="${!v}">${t}</button>`).join('')}</div>
 <ul>${m.buildings.map(b => `<li><button type="button" data-b="${esc(b.id)}" aria-expanded="false">${esc(b.name)}<small>${esc((b.for || []).join('・'))}</small></button><p>${esc(b.text)}</p></li>`).join('')}</ul>
 <p class="note">ドラッグで回転、右下のボタンか2本指で拡大します。${esc(m.credit || '')}</p></div></section>`;
+// 自由に飛び回れるキャンパス。動かすのは src/campus.js。credit と note は map.json に書いたHTMLをそのまま出す
+const tri = d => `<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
+const campus = (id, m, up) => `<section class="campus" data-map="${id}" data-base="${up}maps/${id}/"><div class="c-main"><div class="c-v"><div class="c-msg" role="status">3Dマップを読み込み中</div><div class="c-labs"></div>
+<button type="button" class="c-tm" hidden aria-label="時間帯の切り替え">昼</button><button type="button" class="c-lb" hidden>名前を隠す</button><button type="button" class="c-full" hidden>広げる</button><div class="c-stick" hidden aria-hidden="true"><div class="c-knob"></div></div>
+<button type="button" class="c-up" hidden>${tri('M9 1 17 11H1z')}上昇</button><button type="button" class="c-down" hidden>${tri('M9 11 1 1h16z')}下降</button></div><div class="c-views" role="group" aria-label="見る場所"></div></div>
+<div class="c-side"><p class="c-hint">左の丸で移動、ドラッグで見回す、右のボタンで上昇と下降</p><div class="c-d" aria-live="polite"></div>
+<div class="c-more"><h2>建物の一覧</h2>${Object.entries(m.zone).map(([z, t]) => `<details><summary>${esc(t)}</summary><ul>${m.buildings.filter(b => b.id[0] === z).map(b => `<li><button type="button" data-b="${esc(b.id)}" aria-pressed="false">${esc(b.name)}</button><p>${esc(b.text)}</p></li>`).join('')}</ul></details>`).join('')}
+<h2>このマップについて</h2><details><summary>飛び方</summary><p>スマホでは、左下の丸を倒した方へ進みます。画面を1本指でなぞると向きが変わり、2本指を広げると前へ進みます。</p><p>パソコンでは、W A S D で前後左右、E で上昇、Q で下降、Shift を押すと速くなります。マウスのドラッグで向きが変わります。マップを一度押すと、矢印キーとホイールでも動けます。</p><p>建物か建物の名前を押すと、その建物の近くへ移動して紹介が出ます。「名前を隠す」を押している間は、建物を押しても動きません。</p></details>
+<details><summary>実物との違い</summary>${m.note.map(t => `<p>${t}</p>`).join('')}</details><p class="note">出典: ${m.credit}</p></div></div></section>`;
 const plinth = `<svg viewBox="0 0 480 270" role="img" aria-label="まだ何も載っていない模型の台"><path d="M240 50 450 145 240 240 30 145z" fill="#fff"/><path d="M30 145v16l210 95v-16z" fill="#c4d3da"/><path d="M450 145v16L240 256v-16z" fill="#a3b8c2"/><g fill="none" stroke="#13242e" stroke-width="2" stroke-dasharray="7 6"><path d="m235 88 70 32-54 24-70-32zM140 128l58 26-44 20-58-26zM318 134l50 23-66 30-50-23z"/></g></svg>`;
 
 const L = {home: up => P ? '#home' : up || './', list: up => P ? '#list' : `${up}list/`, about: up => P ? '#about' : `${up}about/`, sample: up => P ? '#sample' : `${up}sample/`, uni: (id, up) => P ? `#u-${id}` : `${up}u/${id}/`};
@@ -47,7 +61,7 @@ const list = up => `<section class="band"><div class="in"><h1>大学一覧</h1><
 ${Object.keys(AREAS).map(a => `<div class="area" data-a="${a}"><h2>${a}</h2><ul>${unis.filter(u => u.area === a).sort((x, y) => KINDS.indexOf(x.kind) - KINDS.indexOf(y.kind)).map(u => `<li data-t="${esc(u.name + ' ' + u.pref)}" data-k="${u.kind}" data-s="${u.grad ? 'g' : 'u'}"><a href="${L.uni(u.id, up)}">${esc(u.name)}<small>${u.kind}・${u.pref}・<span${u.map ? ' class="open"' : ''}>${u.map ? '公開中' : '準備中'}</span></small></a></li>`).join('')}</ul></div>`).join('')}</div></section>`;
 
 const uni = (u, up) => `<section class="band" style="padding-bottom:36px"><div class="in"><p class="crumb"><a href="${L.list(up)}">大学一覧</a> ＞ ${u.area}</p><h1>${esc(u.name)}</h1></div></section>
-${u.map ? tour(u.id, u.map, up) : `<section class="band foam"><div class="in empty"><div class="stack"><h2>3Dマップ準備中</h2><p>${u.grad ? '公開すると、研究科の建物や研究室のある棟を3Dで見られるようになります。' : '公開すると、学部の校舎と大学院の研究棟を3Dで見られるようになります。'}</p><a class="btn" href="${L.sample(up)}">見本で操作を試す</a></div>${plinth}</div></section>`}
+${u.map ? (isCampus(u.id) ? campus : tour)(u.id, u.map, up) : `<section class="band foam"><div class="in empty"><div class="stack"><h2>3Dマップ準備中</h2><p>${u.grad ? '公開すると、研究科の建物や研究室のある棟を3Dで見られるようになります。' : '公開すると、学部の校舎と大学院の研究棟を3Dで見られるようになります。'}</p><a class="btn" href="${L.sample(up)}">見本で操作を試す</a></div>${plinth}</div></section>`}
 <section class="band"><div class="in"><dl class="facts"><dt>設置者</dt><dd>${u.kind}</dd><dt>本部</dt><dd>${u.pref}</dd><dt>進学先</dt><dd>${u.grad ? '大学院のみ（学部はありません）' : '学部・大学院'}</dd><dt>公式サイト</dt><dd><a href="${esc(u.url)}">${esc(u.url)}</a></dd></dl><p class="note" style="margin-top:20px">入試や見学の最新情報は、大学の公式サイトで確認してください。</p></div></section>`;
 
 const M = loadMap('mihon');
@@ -68,7 +82,7 @@ const DESC = {
   about: 'サイトの目的、3Dマップの公開の順番、データの出典、お問い合わせ先。各大学の公式サイトではありません。',
 };
 const uniDesc = u => `${u.name}（${u.kind}・${u.pref}）` + (u.map
-  ? `のキャンパスを3Dマップで紹介。${u.grad ? '研究科や研究室の' : '学部・大学院別に'}建物を確認できます。`
+  ? isCampus(u.id) ? `の${u.map.campus}を3Dマップで紹介。${u.map.buildings.length}棟の名前と紹介を見ながら、構内を自由に飛び回れます。` : `のキャンパスを3Dマップで紹介。${u.grad ? '研究科や研究室の' : '学部・大学院別に'}建物を確認できます。`
   : `の3Dマップは準備中です。${u.grad ? '大学院だけの大学' : '学部と大学院のある大学'}で、公式サイトへのリンクを掲載しています。`);
 const head = (t, desc, extra = '') => `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${esc(t)}</title>${extra}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(desc)}"><link rel="stylesheet" href="${FONT}">`;
 const top = (up, cur) => `<header><a class="logo" href="${L.home(up)}">${SITE}</a><nav>${[['list', '大学一覧'], ['sample', '見本'], ['about', 'このサイトについて']].map(([k, t]) => `<a href="${L[k](up)}"${cur === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>`;
@@ -77,22 +91,29 @@ const foot = up => `<footer><div class="in"><p>${SITE}<br>各大学の公式サ�
 rmSync(OUT, {recursive: true, force: true}); mkdirSync(OUT);
 const js = (f, o) => buildSync({entryPoints: [f], bundle: true, minify: true, format: 'iife', charset: 'utf8', outfile: `${OUT}/${o}`, legalComments: 'eof'});
 js('src/viewer.js', 'viewer.js');
+if (live.some(u => isCampus(u.id))) js('src/campus.js', 'campus.js');
+for (const id of [...(P ? [] : ['mihon']), ...live.map(u => u.id)]) {
+  const d = `data/maps/${id}`, o = `${OUT}/maps/${id}`; mkdirSync(o, {recursive: true});
+  for (const f of mapFiles(id)) copyFileSync(`${d}/${f}`, `${o}/${f}`);
+  // その大学だけの造形。campus.js より先に読み、window.CAMPUS_MODEL[ID] に入れる
+  if (isCampus(id) && existsSync(`${d}/model.js`)) buildSync({stdin: {contents: `import m from './model.js';(window.CAMPUS_MODEL??={})[${JSON.stringify(id)}]=m`, resolveDir: d}, bundle: true, minify: true, format: 'iife', charset: 'utf8', outfile: `${o}/model.js`});
+}
+const scripts = (id, up) => isCampus(id) ? `${existsSync(`data/maps/${id}/model.js`) ? `<script src="${up}maps/${id}/model.js"></script>` : ''}<script src="${up}campus.js"></script>` : `<script src="${up}viewer.js"></script>`;
 const pages = [['home', '', SITE, home], ['list', 'list/', '大学一覧', list], ['sample', 'sample/', '見本のキャンパス', sample], ['about', 'about/', 'このサイトについて', about], ...unis.map(u => [`u-${u.id}`, `u/${u.id}/`, u.name, up => uni(u, up), uniDesc(u)])];
 if (P) {
   const maps = [['mihon', M], ...live.map(u => [u.id, u.map])];
   writeFileSync(`${OUT}/index.html`, head(SITE, DESC.home, `<meta name="claude:search" content="大学と大学院への進学を考える人に向けた、大学キャンパスの3Dマップ展示サイトの試作。架空のキャンパス模型を回転・拡大でき、国立大学85校の一覧を検索と絞り込みで探せる。白と水色の、建築模型のような見た目。キャンパスマップ、大学案内サイト。">`) + `<style>${css}</style></head><body>${top('')}<main>${pages.map(([id, , , f]) => `<div class="view" data-view="${id}" hidden>${f('')}</div>`).join('\n')}</main>${foot('')}
-${maps.map(([id, m]) => data(id, m) + `<script type="text/plain" id="glb-${id}">${rd(`data/maps/${id}/model.glb`).toString('base64')}</script>`).join('')}
+${maps.map(([id, m]) => data(id, m) + (isCampus(id) ? '' : `<script type="text/plain" id="glb-${id}">${rd(`data/maps/${id}/model.glb`).toString('base64')}</script>`)).join('')}
 <script>{const show=()=>{const h=location.hash.slice(1),vs=[...document.querySelectorAll('.view')],v=vs.find(x=>x.dataset.view===h)||vs[0];vs.forEach(x=>x.hidden=x!==v);document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+v.dataset.view));scrollTo(0,0)};addEventListener('hashchange',show);show()}
-${rd('src/list.js', 'utf8')}</script><script src="viewer.js"></script></body></html>`);
+${rd('src/list.js', 'utf8')}</script><script src="viewer.js"></script>${live.filter(u => isCampus(u.id)).map(u => scripts(u.id, '')).join('').replace(/(<script src="campus.js"><\/script>)(?=.*\1)/g, '')}</body></html>`);
 } else {
   writeFileSync(`${OUT}/style.css`, css); copyFileSync('src/list.js', `${OUT}/list.js`); writeFileSync(`${OUT}/.nojekyll`, '');
   for (const [id, path, title, f, desc = DESC[id]] of pages) {
     const up = '../'.repeat(path.split('/').length - 1), body = f(up), m = body.match(/data-map="([^"]+)"/)?.[1];
     mkdirSync(`${OUT}/${path}`, {recursive: true});
-    writeFileSync(`${OUT}/${path}index.html`, head(id === 'home' ? SITE : `${title}｜${SITE}`, desc) + `<link rel="stylesheet" href="${up}style.css"></head><body>${top(up, id)}<main>${body}</main>${foot(up)}${m ? data(m, loadMap(m)) + `<script src="${up}viewer.js"></script>` : ''}${id === 'list' ? `<script src="${up}list.js"></script>` : ''}</body></html>`);
+    writeFileSync(`${OUT}/${path}index.html`, head(id === 'home' ? SITE : `${title}｜${SITE}`, desc) + `<link rel="stylesheet" href="${up}style.css"></head><body>${top(up, id)}<main>${body}</main>${foot(up)}${m ? data(m, loadMap(m)) + scripts(m, up) : ''}${id === 'list' ? `<script src="${up}list.js"></script>` : ''}</body></html>`);
   }
   writeFileSync(`${OUT}/${VERIFY}`, `google-site-verification: ${VERIFY}`);
   writeFileSync(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([, path]) => `<url><loc>${esc(BASE + path)}</loc></url>`).join('\n')}\n</urlset>\n`);
-  for (const id of ['mihon', ...live.map(u => u.id)]) { mkdirSync(`${OUT}/maps/${id}`, {recursive: true}); copyFileSync(`data/maps/${id}/model.glb`, `${OUT}/maps/${id}/model.glb`); }
 }
 console.log(`${OUT}: ${pages.length}ページ、公開中 ${live.length}校 / ${unis.length}校`);
