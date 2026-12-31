@@ -380,7 +380,7 @@ for(const id in MD.custom||{}){const q=J.b.find(b=>b.id==id).parts[0],m=new T.Me
 for(const b of J.b){const el=document.createElement('span');el.textContent=b.name.replace(/（.*?）$/,m=>/棟）$/.test(m)?' '+m.slice(1,-1):'');$('labs').append(el);O[b.id]={el,b,at:new T.Vector3(b.at[0],b.at[1]+6,b.at[2])}}
 const VIEW=INFO.view;
 const press=k=>{for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.k==k)};
-const cv=R.domElement,UP=new T.Vector3(0,1,0),dir=new T.Vector3(),side=new T.Vector3(),vel=new T.Vector3(),want=new T.Vector3(),YP=[0,-.6],KEY=new Set(),st=[0,0];let lift=0,fly=null,push=0,moving=false;
+const cv=R.domElement,UP=new T.Vector3(0,1,0),dir=new T.Vector3(),side=new T.Vector3(),vel=new T.Vector3(),want=new T.Vector3(),YP=[0,-.6],st=[0,0],lk=[0,0];let lift=0,fly=null,push=0,moving=false;
 ctl={target:new T.Vector3()};
 const aim=()=>{const c=Math.cos(YP[1]);dir.set(Math.sin(YP[0])*c,Math.sin(YP[1]),-Math.cos(YP[0])*c);cam.rotation.set(YP[1],-YP[0],0,'YXZ');const t=dir.y<-.04?Math.min(700,cam.position.y/-dir.y):90;ctl.target.copy(cam.position).addScaledVector(dir,t);dirty=true};
 const ang=(p,t)=>{const x=t[0]-p[0],y=t[1]-p[1],z=t[2]-p[2];return[Math.atan2(x,-z),Math.max(-1.55,Math.min(1.55,Math.atan2(y,Math.hypot(x,z))))]};
@@ -391,23 +391,25 @@ const step=(dx,dy,dz)=>{const p=cam.position,n=Math.max(1,Math.ceil(Math.hypot(d
 const PR=Math.min(devicePixelRatio,2);let lowR=Math.min(PR,1.5),slow=0,idle=0;const setPR=p=>{if(Math.abs(R.getPixelRatio()-p)>.01){R.setPixelRatio(p);dirty=true}};
 let ts=0;const busy=dt=>{setPR(lowR);const n=performance.now(),c=sun.target.position,r=sun.shadow.camera.right;if(n-ts>900&&(Math.hypot(ctl.target.x-c.x,ctl.target.z-c.z)>r*.75&&r<440||cam.position.y>r*1.6&&r<440)){ts=n;shade()}if(dt<400){slow=slow*.85+dt*.15;if(slow>42&&lowR>.7){lowR=Math.max(.7,lowR*.8);slow=20}}clearTimeout(idle);idle=setTimeout(()=>{setPR(PR);shade()},220)};
 const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true};
-if(matchMedia('(hover:hover) and (pointer:fine)').matches)$('hint').textContent='W A S D で移動、E と Q で上昇と下降、ドラッグで見回す';
+// マウスかタッチパッドの端末か
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;EL.classList.toggle('fine',fine);
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function view(k,now){let[,p,t,f,tall]=VIEW[k];if(tall&&cam.aspect<.85)[p,t]=tall;
  const q=k=='all'&&cam.aspect<.85?Math.max(1,.55/cam.aspect):k=='all'?Math.max(1,1.75/cam.aspect):k=='top'?Math.max(1,1.25/cam.aspect):f?1:Math.max(1,Math.min(1.4,1.2/cam.aspect)),z=f?1:k=='all'?(cam.aspect<.85?.86:1.08):.8,e=p.map((v,i)=>t[i]+(v-t[i])*q*z),a=ang(e,t);if(k=='top')a[0]=0;
  vel.set(0,0,0);push=0;press(k);const y=YP[0]+Math.atan2(Math.sin(a[0]-YP[0]),Math.cos(a[0]-YP[0]));fly={t:now||calm.matches?1:0,p0:cam.position.clone(),p1:new T.Vector3(...e),a0:[...YP],a1:[y,a[1]],f0:cam.fov,f1:f||50}}
-for(const k in VIEW){const b=document.createElement('button');b.dataset.k=k;b.textContent=VIEW[k][0];b.onclick=()=>{pick(null);view(k)};$('views').append(b)}
+for(const k in VIEW){const b=document.createElement('button');b.dataset.k=k;b.textContent=VIEW[k][0];b.onclick=()=>{pick(null);open('');view(k)};$('views').append(b)}
 function tick(dt,raw=dt){
  if(fly){fly.t=Math.min(1,fly.t+raw/1.3);const s=fly.t*fly.t*(3-2*fly.t),h=Math.sin(Math.PI*s)*Math.min(90,fly.p0.distanceTo(fly.p1)*.16);cam.position.lerpVectors(fly.p0,fly.p1,s);cam.position.y+=h;YP[0]=lerp(fly.a0[0],fly.a1[0],s);YP[1]=lerp(fly.a0[1],fly.a1[1],s);cam.fov=lerp(fly.f0,fly.f1,s);const end=fly.t==1;if(end)fly=null;aim();if(end){clearTimeout(idle);setPR(PR);shade()}else busy(dt*1000);return}
- const k=(...c)=>c.some(x=>KEY.has(x))?1:0,fx=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft')+st[0],fz=k('KeyW','ArrowUp')-k('KeyS','ArrowDown')+st[1],fy=k('KeyE')-k('KeyQ')+lift,sp=Math.max(12,Math.min(150,cam.position.y*.75))*(k('ShiftLeft','ShiftRight')?2.5:1);
+ const fx=st[0],fz=st[1],fy=lift,sp=Math.max(12,Math.min(150,cam.position.y*.75)),look=lk[0]||lk[1];
+ if(look){YP[0]+=lk[0]*dt*1.3;YP[1]=Math.max(-1.55,Math.min(1.4,YP[1]+lk[1]*dt*.9));pad=null}
  side.set(Math.cos(YP[0]),0,Math.sin(YP[0]));want.set(Math.sin(YP[0])*fz,0,-Math.cos(YP[0])*fz).addScaledVector(side,fx);if(want.length()>1)want.normalize();want.y=Math.max(-1,Math.min(1,fy))*.8;want.multiplyScalar(sp);
- vel.lerp(want,1-Math.exp(-dt*6));const w=push*(1-Math.exp(-dt*9));push-=w;if(Math.abs(push)<.05)push=0;
- if(vel.length()<.05&&!want.length()&&!push){vel.set(0,0,0);moving=false;return}
- moving=true;step(vel.x*dt+dir.x*w,vel.y*dt+dir.y*w,vel.z*dt+dir.z*w);press();aim();busy(dt*1000)}
+ vel.lerp(want,1-Math.exp(-dt*6));const w=pad?push*(1-Math.exp(-dt*14)):0;push=pad?push-w:0;if(Math.abs(push)<.002)push=0;
+ if(vel.length()<.05&&!want.length()&&!push&&!w&&!look){vel.set(0,0,0);moving=false;return}
+ moving=true;step(vel.x*dt,vel.y*dt,vel.z*dt);if(w)zoomBy(pad,Math.exp(w));press();aim();busy(dt*1000)}
 const LIST=id=>EL.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===id));
-const HINT='建物を押すと、近くへ移動して紹介を出します。',OFF='建物を紹介するには「名前を出す」を押してください。',ZONE=INFO.zone;
+const ZONE=INFO.zone;
 const tag=(n,t,c,p)=>{const e=document.createElement(n);if(t)e.textContent=t;if(c)e.className=c;p.append(e);return e};
-const pick=id=>{if(sel)O[sel].el.className='b';sel=id&&names?id:null;const d=$('d');d.innerHTML='';d.classList.toggle('on',!!sel);LIST(sel);dirty=true;if(!sel){tag('p',names?HINT:OFF,'',d);return}
+const pick=id=>{if(sel)O[sel].el.className='b';sel=id&&names?id:null;const d=$('d');d.innerHTML='';d.classList.toggle('on',!!sel);LIST(sel);dirty=true;d.hidden=!sel;if(!sel)return;
  O[id].el.className='on';const b=O[id].b,f=Math.max(...b.parts.map(q=>q.f)),n=b.parts.length,L=tag('div','','',d);tag('h2',b.name,'',L);tag('p',[id.toUpperCase(),ZONE[id[0]],f?(n>1&&Math.min(...b.parts.map(q=>q.f))!=f?'最も高い所で':'')+f+'階建て（モデル）':''].filter(Boolean).join('・'),'m',L);tag('p',b.text,'',L);const x=tag('button','閉じる','',d);x.setAttribute('aria-label','紹介を閉じる');x.onclick=()=>{pick(null);cv.focus({preventScroll:true})}};
 // 建物の全体が見え、手前の建物に隠れにくい向きを選んで飛ぶ
 const clear=(c,p,id)=>{const l=Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2]),n=Math.ceil(l/4);for(let i=1;i<n;i++){const t=i/n,x=lerp(c[0],p[0],t),y=lerp(c[1],p[1],t),z=lerp(c[2],p[2],t);if(y<34&&all.some(a=>a.id!=id&&y<a.h+.5&&x>a.bb[0]&&x<a.bb[1]&&z>a.bb[2]&&z<a.bb[3]&&inR(x,z,a.R)))return 0}const dx=p[0]-c[0],dz=p[2]-c[2],L=dx*dx+dz*dz;return TR_.some(q=>{const t=((q[0]-c[0])*dx+(q[1]-c[2])*dz)/L;if(t<=0||t>=.97)return false;const y=lerp(c[1],p[1],t);return y<q[3]&&y>q[3]*.25&&Math.hypot(c[0]+dx*t-q[0],c[2]+dz*t-q[1])<q[2]*.85})?.35:1};let TR_=[];
@@ -419,7 +421,7 @@ const focus=id=>{const P=O[id].b.parts,bb=[1e9,-1e9,1e9,-1e9];let H=0;P.forEach(
  const e=best?best.e:[cx,H+90,cz+60],t=[cx,H*.45,cz],a=ang(e,t),y=YP[0]+Math.atan2(Math.sin(a[0]-YP[0]),Math.cos(a[0]-YP[0]));vel.set(0,0,0);push=0;press();fly={t:calm.matches?1:0,p0:p.clone(),p1:new T.Vector3(...e),a0:[...YP],a1:[y,a[1]],f0:cam.fov,f1:fov}};
 const choose=id=>{if(!names)return;pick(id);if(id){size();focus(id)}};
 // 画面: 1本指(ドラッグ)で向きを変える。2本指やホイールで前後に進む
-cv.setAttribute('aria-label',INFO.campus+'の3Dモデル。W A S D で移動、E と Q で上昇と下降');cv.tabIndex=0;const PT=new Map();let dn=null;
+cv.setAttribute('aria-label',INFO.campus+'の3Dモデル。建物の紹介は、建物の一覧からも読めます');cv.setAttribute('role','img');cv.tabIndex=-1;const PT=new Map();let dn=null;
 // 画面中央の地点(焦点)を軸にした動き。pivot: 焦点を決める zoomBy: k倍の距離へ orbit: 真上から見て時計回りに景色を回す
 const pivot=()=>{fly=null;push=0;vel.set(0,0,0);cam.updateMatrixWorld();const rc=new T.Raycaster();rc.setFromCamera({x:0,y:0},cam);const h=rc.intersectObjects([...PICK,...TOWN],false)[0],t=ctl.target;return h&&h.distance<cam.position.distanceTo(t)?h.point.clone():t.clone()};
 const zoomBy=(c,k)=>{const d=cam.position.distanceTo(c),m=d-Math.max(8,Math.min(1500,d*k));if(d>8||m<0)step(dir.x*m,dir.y*m,dir.z*m)};
@@ -435,47 +437,68 @@ let two=null;const pinch=()=>{const[a,b]=[...PT.values()],g=Math.max(20,Math.hyp
  if(two.mode=='slide'){if(!two.zoom&&Math.abs(Math.log(g/two.g0))>.18)two.zoom=1;else if(two.zoom)zoomBy(two.c,k);orbit(two.c,-dx/Math.min(box.clientWidth,700)*Math.PI)}
  else{zoomBy(two.c,k);if(r)orbit(two.c,r)}
  press();aim();busy(20)};
-// パソコンのタッチパッド: 2本指の横スライドで焦点を軸に回り、つまむ・広げるで拡大縮小。縦は今までどおり前後に進む
-let pad=null,padT=0;const wheel=e=>{const n=performance.now(),u=e.deltaMode?33:1,side=!e.ctrlKey&&Math.abs(e.deltaX)>Math.abs(e.deltaY);if(!side&&!e.ctrlKey)return pad=null,false;
- if(!pad||n-padT>250)pad=pivot();padT=n;if(side)orbit(pad,Math.max(-.3,Math.min(.3,e.deltaX*u*.004)));else zoomBy(pad,Math.exp(Math.max(-30,Math.min(30,e.deltaY*u))*.01));press();aim();busy(20);return true};
-const far=()=>Math.max(6,Math.min(160,cam.position.y*.5));
-cv.addEventListener('pointerdown',e=>{cv.focus({preventScroll:true});try{cv.setPointerCapture(e.pointerId)}catch(_){}PT.set(e.pointerId,[e.clientX,e.clientY]);dn=PT.size==1?[e.clientX,e.clientY]:null;two=null});
+// 焦点を軸に、見下ろす角度を変える
+const tilt=(o,a)=>{const v=YP[1]+a,n=a<0?Math.max(-1.55,v):Math.min(Math.max(-.05,YP[1]),v),d=cam.position.distanceTo(o),c=Math.cos(n),x=o.x-Math.sin(YP[0])*c*d,y=o.y-Math.sin(n)*d,z=o.z+Math.cos(YP[0])*c*d;if(y>=1.6&&!hit(x,y,z)&&x>BD[0]&&x<BD[1]&&z>BD[2]&&z<BD[3]){cam.position.set(x,y,z);YP[1]=n}};
+// タッチパッドの2本指とホイール: 上下で拡大縮小、左右で焦点を軸に回る。つまむ・広げるも拡大縮小
+let pad=null,padT=0;
+cv.addEventListener('wheel',e=>{const n=performance.now();
+ e.preventDefault();const u=e.deltaMode==1?33:e.deltaMode==2?400:1;if(!pad||n-padT>300)pad=pivot();padT=n;
+ if(!e.ctrlKey&&Math.abs(e.deltaX)>Math.abs(e.deltaY)){orbit(pad,Math.max(-.3,Math.min(.3,e.deltaX*u*.004)));press();aim();busy(20)}
+ else push=Math.max(-1.5,Math.min(1.5,push+Math.max(-120,Math.min(120,e.deltaY*u))*(e.ctrlKey?.01:.0018)))},{passive:false});
+// マウスかタッチパッドのドラッグ: つかんだ場所が指についてくるように、水平に動く
+const RY=new T.Raycaster(),ray=(x,y)=>{const r=cv.getBoundingClientRect();cam.updateMatrixWorld();RY.setFromCamera({x:(x-r.left)/r.width*2-1,y:1-(y-r.top)/r.height*2},cam);return RY.ray};let held=null;
+const grab=(x,y)=>{const q=ray(x,y),h=RY.intersectObjects([...PICK,...TOWN],false)[0],g=q.direction.y<-.02?q.origin.y/-q.direction.y:1e9;return h&&h.distance<g?{y:h.point.y,d:h.distance}:{y:0,d:Math.min(g,600)}};
+const pan=(x0,y0,x1,y1)=>{const p=cam.position,on=(x,y)=>{const q=ray(x,y);return q.direction.y<-.1&&p.y-held.y>3?q.origin.clone().addScaledVector(q.direction,(p.y-held.y)/-q.direction.y):null},a=on(x0,y0),b=on(x1,y1);let mx,mz;
+ if(a&&b){mx=a.x-b.x;mz=a.z-b.z}else{const u=Math.max(6,Math.min(150,held.d))*2*Math.tan(cam.fov*Math.PI/360)/box.clientHeight,f=(y1-y0)*u/Math.max(.35,Math.sin(-YP[1])),r=-(x1-x0)*u;mx=Math.cos(YP[0])*r+Math.sin(YP[0])*f;mz=Math.sin(YP[0])*r-Math.cos(YP[0])*f}
+ const l=Math.hypot(mx,mz),k=Math.min(1,120/(l||1));step(mx*k,0,mz*k)};
+cv.addEventListener('pointerdown',e=>{cv.focus({preventScroll:true});try{cv.setPointerCapture(e.pointerId)}catch(_){}PT.set(e.pointerId,[e.clientX,e.clientY]);dn=PT.size==1?[e.clientX,e.clientY]:null;two=null;
+ held=null;if(e.pointerType=='mouse'){push=0;held=e.button==2||e.ctrlKey?{c:pivot()}:grab(e.clientX,e.clientY);if(held.c)dn=null;pad=null}});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointermove',e=>{const o=PT.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];PT.set(e.pointerId,[e.clientX,e.clientY]);
- if(PT.size==1){if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<=7)return;const s=cam.fov*Math.PI/180/box.clientHeight*1.15;fly=null;YP[0]-=dx*s;YP[1]=Math.max(-1.55,Math.min(1.4,YP[1]+dy*s));press();aim();busy(20)}
+ if(PT.size==1){if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<=7)return;if(held){fly=null;vel.set(0,0,0);if(held.c){orbit(held.c,-dx/700*Math.PI);tilt(held.c,-dy*.005)}else pan(o[0],o[1],e.clientX,e.clientY);dn=held.c?null:dn&&[1e9,1e9];press();aim();busy(20);return}
+  const s=cam.fov*Math.PI/180/box.clientHeight*1.15;fly=null;YP[0]-=dx*s;YP[1]=Math.max(-1.55,Math.min(1.4,YP[1]+dy*s));press();aim();busy(20)}
  else if(PT.size==2)pinch()});
 const lost=e=>{PT.delete(e.pointerId);two=null};cv.addEventListener('pointercancel',e=>{lost(e);dn=null});
 cv.addEventListener('pointerup',e=>{const d=dn;lost(e);dn=null;if(!d||Math.hypot(e.clientX-d[0],e.clientY-d[1])>7)return;const r=cv.getBoundingClientRect(),rc=new T.Raycaster();cam.updateMatrixWorld();rc.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);if(!names)return;for(const i in O){const q=O[i].el;if(q.style.visibility!='visible')continue;const c=q.getBoundingClientRect();if(e.clientX>c.left-4&&e.clientX<c.right+4&&e.clientY>c.top-6&&e.clientY<c.bottom+6){choose(i);return}}const h=rc.intersectObjects([...PICK,...TOWN],false)[0];choose(h&&h.object.bid||null)});
-cv.addEventListener('wheel',e=>{if(document.activeElement!==cv&&!EL.classList.contains('full'))return;e.preventDefault();if(wheel(e))return;fly=null;push+=Math.max(-1,Math.min(1,-e.deltaY*(e.deltaMode?33:1)/100))*far()*.55},{passive:false});
-// キーボード
-const CODES=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
-addEventListener('keydown',e=>{if(!seenNow||!CODES.has(e.code)||e.ctrlKey||e.metaKey||e.altKey)return;const ae=document.activeElement,on=ae===cv||EL.classList.contains('full');if(!on&&(ae!==document.body||e.code.startsWith('Arrow')))return;if(e.code.startsWith('Arrow'))e.preventDefault();KEY.add(e.code);if(!e.code.startsWith('Shift'))fly=null});
-addEventListener('keyup',e=>KEY.delete(e.code));const stop=()=>{KEY.clear();lift=0;st[0]=st[1]=0;$('knob').style.transform='';PT.clear();dn=null};addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>document.hidden&&stop());
+const stop=()=>{lift=0;st[0]=st[1]=lk[0]=lk[1]=0;EL.querySelectorAll('.c-knob').forEach(k=>k.style.transform='');PT.clear();dn=null};addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>document.hidden&&stop());
 // 移動の丸と、上昇・下降ボタン
-{const s=$('stick');let id=null;const mv=e=>{if(e.pointerId!==id)return;const r=s.getBoundingClientRect(),m=r.width/2-18;let x=(e.clientX-r.left-r.width/2)/m,y=(e.clientY-r.top-r.height/2)/m;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}st[0]=Math.abs(l)<.12?0:x;st[1]=Math.abs(l)<.12?0:-y;$('knob').style.transform=`translate(${x*m}px,${y*m}px)`},end=e=>{if(e.pointerId!==id)return;id=null;st[0]=st[1]=0;$('knob').style.transform=''};
- s.addEventListener('pointerdown',e=>{id=e.pointerId;try{s.setPointerCapture(id)}catch(_){}fly=null;mv(e)});s.addEventListener('pointermove',mv);['pointerup','pointercancel','lostpointercapture'].forEach(n=>s.addEventListener(n,end));
- [['up',1],['down',-1]].forEach(([i,v])=>{const b=$(i);b.addEventListener('pointerdown',e=>{try{b.setPointerCapture(e.pointerId)}catch(_){}fly=null;lift=v});['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>lift=0));b.addEventListener('keydown',e=>{if(e.code=='Space'||e.code=='Enter'){e.preventDefault();fly=null;lift=v}});['keyup','blur'].forEach(n=>b.addEventListener(n,()=>lift=0));b.addEventListener('contextmenu',e=>e.preventDefault())});s.addEventListener('contextmenu',e=>e.preventDefault())}
+[['stick',st],['look',lk]].forEach(([nm,st])=>{const s=$(nm),knob=s.firstElementChild;let id=null;const mv=e=>{if(e.pointerId!==id)return;const r=s.getBoundingClientRect(),m=r.width/2-18;let x=(e.clientX-r.left-r.width/2)/m,y=(e.clientY-r.top-r.height/2)/m;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}st[0]=Math.abs(l)<.12?0:x;st[1]=Math.abs(l)<.12?0:-y;knob.style.transform=`translate(${x*m}px,${y*m}px)`},end=e=>{if(e.pointerId!==id)return;id=null;st[0]=st[1]=0;knob.style.transform=''};
+ s.addEventListener('pointerdown',e=>{id=e.pointerId;try{s.setPointerCapture(id)}catch(_){}fly=null;mv(e)});s.addEventListener('pointermove',mv);['pointerup','pointercancel','lostpointercapture'].forEach(n=>s.addEventListener(n,end));s.addEventListener('contextmenu',e=>e.preventDefault())});
+ [['up',1],['down',-1]].forEach(([i,v])=>{const b=$(i);b.addEventListener('pointerdown',e=>{try{b.setPointerCapture(e.pointerId)}catch(_){}fly=null;lift=v});['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>lift=0));b.addEventListener('keydown',e=>{if(e.code=='Space'||e.code=='Enter'){e.preventDefault();fly=null;lift=v}});['keyup','blur'].forEach(n=>b.addEventListener(n,()=>lift=0));b.addEventListener('contextmenu',e=>e.preventDefault())});
 // 描く前に、シェーダーを裏でまとめて用意する。終わるまで描かないので、ページは固まらない
 R.debug.checkShaderErrors=false;
 const warm=async()=>{const gl=R.getContext(),x=gl.getExtension('KHR_parallel_shader_compile');cull(1);R.compile(scene,cam);if(!x)return;const P=R.info.programs.map(p=>p.program),n=P.length;
  for(let t=0;t<600;t++){const k=P.filter(p=>gl.getProgramParameter(p,x.COMPLETION_STATUS_KHR)).length;if(k==n)return;msg.textContent='画面を準備中 '+Math.round(k/n*100)+'%';await new Promise(r=>setTimeout(r,100))}};
-// 建物の一覧と、広い表示への切り替え
-EL.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;if(!names)$('lb').click();if(innerWidth<=860)EL.scrollIntoView({behavior:calm.matches?'auto':'smooth'});choose(b.dataset.b)});
-const wide=v=>{EL.classList.toggle('full',v);document.documentElement.style.overflow=v?'hidden':'';$('full').textContent=v?'元の大きさ':'広げる';size();cv.focus({preventScroll:true})};
-$('full').onclick=()=>wide(!EL.classList.contains('full'));addEventListener('keydown',e=>{if(e.key=='Escape'&&EL.classList.contains('full'))wide(false)});addEventListener('hashchange',()=>EL.classList.contains('full')&&wide(false));
-$('tm').onclick=()=>setTime((tm+1)%3);$('lb').onclick=()=>{names=!names;$('lb').textContent=names?'名前を隠す':'名前を出す';pick(null)};pick(null);
-box.prepend(cv);size();view('all',1);tick(0);setTime(0);cv.style.visibility='hidden';await warm();cv.style.visibility='';['tm','lb','full','stick','up','down'].forEach(i=>$(i).hidden=false);msg.remove();new ResizeObserver(size).observe(box);
+let guide=()=>{};
+// メニューと検索。開くのはどちらか1つ。検索は、何も入れなければ区域ごとの一覧になる
+const PANEL=['menu','find'],open=k=>{for(const p of PANEL){const v=p==k;$(p).hidden=!v;$(p+'b').setAttribute('aria-expanded',v)}guide(false);if(k=='find'&&fine)$('q').focus();dirty=true},toggle=k=>open($(k).hidden?k:'');
+for(const p of PANEL){$(p+'b').onclick=()=>toggle(p);$(p).querySelector('.c-x').onclick=()=>open('')}
+addEventListener('keydown',e=>{if(e.key=='Escape')open('')});
+const flat=t=>t.normalize('NFKC').toLowerCase().replace(/\s/g,''),ITEM=[...EL.querySelectorAll('[data-b]')].map(b=>({b,li:b.closest('li'),t:flat(b.textContent+b.dataset.b)}));
+const filter=()=>{const q=flat($('q').value);let n=0;for(const i of ITEM){const v=i.t.includes(q);i.li.hidden=!v;n+=v}EL.querySelectorAll('.c-find section').forEach(x=>x.hidden=!x.querySelector('li:not([hidden])'));$('none').hidden=n>0};
+$('q').addEventListener('input',filter);$('form').addEventListener('submit',e=>{e.preventDefault();const i=ITEM.find(i=>!i.li.hidden);if(i&&$('q').value.trim())i.b.click()});
+EL.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;if(!names)$('lb').click();open('');$('q').blur();choose(b.dataset.b)});
+$('tm').onclick=()=>setTime((tm+1)%3);$('lb').onclick=()=>{names=!names;$('lb').textContent=names?'建物名を隠す':'建物名を出す';pick(null)};pick(null);
+box.prepend(cv);size();view('all',1);tick(0);setTime(0);cv.style.visibility='hidden';await warm();cv.style.visibility='';['tm','stick','up','down'].forEach(i=>$(i).hidden=false);$('look').hidden=!fine;
+// 操作の説明: 初めて開いたときに出す。マップを触るか「閉じる」で消え、「操作方法」でまた出る
+guide=v=>{$('guide').hidden=!v;if(!v)try{localStorage.setItem('campus-guide','1')}catch(_){}};{let old=null;try{old=localStorage.getItem('campus-guide')}catch(_){}if(!old)guide(true)}
+$('help').onclick=()=>{open('');guide(true)};$('gclose').onclick=()=>guide(false);cv.addEventListener('pointerdown',()=>open(''));cv.addEventListener('wheel',()=>$('guide').hidden||guide(false),{passive:true});msg.remove();new ResizeObserver(size).observe(box);
 const V=new T.Vector3();
 // 名前: 遠い時は区域の名前だけ、近づくと手前の建物の名前を数個だけ出す。建物に隠れたものは出さない
 const AREA=INFO.area.map(a=>{const e=document.createElement('span');e.className='a';e.textContent=a[0];$('labs').append(e);return{el:e,at:[a[1],a[2],a[3]],near:a[4]}});
 for(const i in O)O[i].el.className='b';
 const seen=(x,y,z,id)=>{const c=cam.position,l=Math.hypot(x-c.x,y-c.y,z-c.z),n=Math.min(46,Math.ceil(l/5));for(let i=1;i<n;i++){const t=i/n,X=lerp(c.x,x,t),Y=lerp(c.y,y,t),Z=lerp(c.z,z,t);if(Y<30&&all.some(a=>a.id!=id&&Y<a.h-.5&&X>a.bb[0]&&X<a.bb[1]&&Z>a.bb[2]&&Z<a.bb[3]&&inR(X,Z,a.R)))return false}return true};
 J.b.forEach(b=>b.parts.forEach(q=>q.id=b.id));
-const place=(w,h)=>{const u=[[w-60,30,62,20],[w-60,82,62,20],[40,30,42,20],[70,h-70,66,66],[w-38,h-70,40,72]],small=w<560,NB=small?3:7,NA=small?6:11,R0=170,L=[];const pr=(e,a,k,id)=>{V.set(...a);const d=V.distanceTo(cam.position);V.project(cam);L.push({e,a,k,id,d,z:V.z,x:(V.x+1)/2*w,y:(1-V.y)/2*h})};
+const OVER=['bar','tm','stick','look','up','down','d','cr'].map($);
+const place=(w,h)=>{const u=OVER.filter(e=>!e.hidden).map(e=>{const r=e.getBoundingClientRect(),o=cv.getBoundingClientRect();return[(r.left+r.right)/2-o.left,(r.top+r.bottom)/2-o.top,r.width/2-6,r.height/2-4]}).filter(a=>a[2]>0)
+ ,small=w<560,NB=small?3:7,NA=small?6:11,R0=170,L=[];const pr=(e,a,k,id)=>{V.set(...a);const d=V.distanceTo(cam.position);V.project(cam);L.push({e,a,k,id,d,z:V.z,x:(V.x+1)/2*w,y:(1-V.y)/2*h})};
  for(const i in O)pr(O[i].el,O[i].at.toArray?O[i].at.toArray():O[i].at,i==sel?0:1,i);AREA.forEach(a=>{pr(a.el,a.at,2);L[L.length-1].near=a.near});
  let nb=0,na=0;L.sort((a,b)=>(a.k==0?-1:0)-(b.k==0?-1:0)||a.d-b.d).forEach(o=>{const q=o.e.textContent.length*(o.k==2?7.2:6.3)+9;let ok=o.z<1&&o.x>q&&o.x<w-q&&o.y>14&&o.y<h-14;if(ok&&o.k)ok=names&&(o.k==1?o.d<R0&&nb<NB:o.d>=R0&&o.d<1500&&na<NA&&(cam.position.y>28||o.near))&&!u.some(a=>Math.abs(a[0]-o.x)<a[2]+q+10&&Math.abs(a[1]-o.y)<a[3]+18)&&seen(...o.a,o.id);
   o.e.style.visibility=ok?'visible':'hidden';if(ok){if(o.k==1)nb++;if(o.k==2)na++;u.push([o.x,o.y,q,12]);o.e.style.transform=`translate(${o.x}px,${o.y}px) translate(-50%,-50%)`}})};
-let last=0;(function loop(n){requestAnimationFrame(loop);const raw=Math.min(.6,((n||0)-last)/1000||0),dt=Math.min(.1,raw);last=n||0;if(!seenNow)return;tick(dt,raw);if(!dirty)return;dirty=false;cam.near=Math.max(.8,Math.min(20,cam.position.y*.03));cam.updateProjectionMatrix();cam.updateMatrixWorld();cull(shade.on);shade.on=0;R.render(scene,cam);place(box.clientWidth,box.clientHeight)})();
-if(/[?&]dbg/.test(location.search))window.D={choose,step,hit,end:()=>{if(fly){fly.t=1;tick(0)}},cam,ctl,R,scene,view:k=>view(k,1),setTime,shade,pick,YP,KEY,go:(a,b,f=50)=>{fly=null;cam.fov=f;cam.position.set(...a);[YP[0],YP[1]]=ang(a,b);aim();shade()}};
+// 選んだ建物から大きく離れたら、紹介を閉じる
+let near0=0;const leave=()=>{if(!sel||fly){near0=0;return}const d=cam.position.distanceTo(O[sel].at);if(!near0)near0=d;else if(d>near0*1.8+80)pick(null)};
+let last=0;(function loop(n){requestAnimationFrame(loop);const raw=Math.min(.6,((n||0)-last)/1000||0),dt=Math.min(.1,raw);last=n||0;if(!seenNow)return;tick(dt,raw);if(!dirty)return;dirty=false;leave();cam.near=Math.max(.8,Math.min(20,cam.position.y*.03));cam.updateProjectionMatrix();cam.updateMatrixWorld();cull(shade.on);shade.on=0;R.render(scene,cam);place(box.clientWidth,box.clientHeight)})();
+if(/[?&]dbg/.test(location.search))window.D={choose,step,hit,end:()=>{if(fly){fly.t=1;tick(0)}},cam,ctl,R,scene,view:k=>view(k,1),setTime,shade,pick,YP,go:(a,b,f=50)=>{fly=null;cam.fov=f;cam.position.set(...a);[YP[0],YP[1]]=ang(a,b);aim();shade()}};
 })().catch(fail);
 }
 const go=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){go.unobserve(e.target);start(e.target)}},{rootMargin:'200px'});

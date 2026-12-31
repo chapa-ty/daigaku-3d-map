@@ -36,13 +36,26 @@ const tour = (id, m, up) => `<section class="tour" data-tour>${viewer(id, up)}<d
 <p class="note">ドラッグで回転、右下のボタンか2本指で拡大します。${esc(m.credit || '')}</p></div></section>`;
 // 自由に飛び回れるキャンパス。動かすのは src/campus.js。credit と note は map.json に書いたHTMLをそのまま出す
 const tri = d => `<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
-const campus = (id, m, up) => `<section class="campus" data-map="${id}" data-base="${up}maps/${id}/" data-v="${V}"><div class="c-main"><div class="c-v"><div class="c-msg" role="status">3Dマップを読み込み中</div><div class="c-labs"></div>
-<button type="button" class="c-tm" hidden aria-label="時間帯の切り替え">昼</button><button type="button" class="c-lb" hidden>名前を隠す</button><button type="button" class="c-full" hidden>広げる</button><div class="c-stick" hidden aria-hidden="true"><div class="c-knob"></div></div>
-<button type="button" class="c-up" hidden>${tri('M9 1 17 11H1z')}上昇</button><button type="button" class="c-down" hidden>${tri('M9 11 1 1h16z')}下降</button></div><div class="c-views" role="group" aria-label="見る場所"></div></div>
-<div class="c-side"><p class="c-hint">左の丸で移動、1本指で見回す、2本指で拡大縮小と回転</p><div class="c-d" aria-live="polite"></div>
-<div class="c-more"><h2>建物の一覧</h2>${Object.entries(m.zone).map(([z, t]) => `<details><summary>${esc(t)}</summary><ul>${m.buildings.filter(b => b.id[0] === z).map(b => `<li><button type="button" data-b="${esc(b.id)}" aria-pressed="false">${esc(b.name)}</button><p>${esc(b.text)}</p></li>`).join('')}</ul></details>`).join('')}
-<h2>このマップについて</h2><details><summary>飛び方</summary><p>スマホでは、左下の丸を倒した方へ進みます。画面を1本指でなぞると向きが変わり、2本指を広げると近づき、つまむと離れます。2本指をそろえて横に動かすか、ひねると、画面の中央を軸に回ります。</p><p>パソコンでは、W A S D で前後左右、E で上昇、Q で下降、Shift を押すと速くなります。マウスのドラッグで向きが変わります。マップを一度押すと、矢印キーとホイールでも動けます。タッチパッドでは、2本指の横スライドで画面の中央を軸に回り、つまむ・広げるで拡大縮小します。</p><p>建物か建物の名前を押すと、その建物の近くへ移動して紹介が出ます。「名前を隠す」を押している間は、建物を押しても動きません。</p></details>
-<details><summary>実物との違い</summary>${m.note.map(t => `<p>${t}</p>`).join('')}</details><p class="note">出典: ${m.credit}</p></div></div></section>`;
+const dl = (c, L) => `<dl class="${c}">${L.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+const steer = dl('c-pc', [['ドラッグ', '地図をつかんで移動'], ['2本指で上下', '拡大・縮小'], ['2本指で左右', '中央を軸に回転'], ['クリック', '建物に近づいて紹介']])
+  + dl('c-sp', [['1本指', '見回す'], ['つまむ・広げる', '拡大・縮小'], ['2本指で横へ', '中央を軸に回転'], ['左下の丸', '移動'], ['建物をタップ', '近づいて紹介']]);
+const x = '<button type="button" class="c-x" aria-label="閉じる">×</button>';
+const NOTE = '大学の公式サイトではありません。建物の形や位置は、実際と違うことがあります。';
+const campus = (u, up) => { const {id, map: m} = u; return `<section class="campus" data-map="${id}" data-base="${up}maps/${id}/" data-v="${V}"><div class="c-v"><div class="c-msg" role="status">3Dマップを読み込み中</div><div class="c-labs"></div></div>
+<div class="c-bar"><button type="button" class="c-menub" aria-expanded="false">メニュー</button><h1><small>${esc(u.name)}</small> ${esc(m.campus)}</h1><button type="button" class="c-findb" aria-expanded="false">検索</button></div>
+<button type="button" class="c-tm" hidden aria-label="時間帯の切り替え">昼</button><div class="c-d" hidden aria-live="polite"></div>
+<div class="c-stick" hidden aria-hidden="true"><div class="c-knob">移動</div></div><div class="c-look" hidden aria-hidden="true"><div class="c-knob">向き</div></div>
+<button type="button" class="c-up" hidden>${tri('M9 1 17 11H1z')}上昇</button><button type="button" class="c-down" hidden>${tri('M9 11 1 1h16z')}下降</button>
+<p class="c-cr">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>・<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>のデータを加工</p>
+<div class="c-guide" hidden><h2>操作方法</h2>${steer}<button type="button" class="c-gclose">閉じる</button></div>
+<div class="c-panel c-find" hidden><form class="c-form" role="search"><label for="q-${id}">建物を検索</label><input class="c-q" id="q-${id}" type="search" placeholder="例：図書館" autocomplete="off">${x}</form><p class="c-none" hidden>その名前の建物は見つかりません。</p>
+${Object.entries(m.zone).map(([z, t]) => `<section><h2>${esc(t)}</h2><ul>${m.buildings.filter(b => b.id[0] === z).map(b => `<li><button type="button" data-b="${esc(b.id)}" aria-pressed="false">${esc(b.name)}</button><p>${esc(b.text)}</p></li>`).join('')}</ul></section>`).join('')}</div>
+<div class="c-panel c-menu" hidden>${x}<h2>見る場所</h2><div class="c-views" role="group" aria-label="見る場所"></div><div class="c-acts"><button type="button" class="c-help">操作方法</button><button type="button" class="c-lb">建物名を隠す</button></div>
+<h2>このマップについて</h2><p>${NOTE}入試や見学の最新情報は、大学の公式サイトで確認してください。</p>
+<details><summary>細かい操作</summary><p>パソコンでは、ドラッグで地図をつかんで動かします。タッチパッドの2本指を上下に滑らせると拡大・縮小、左右に滑らせると画面の中央を軸に回ります。つまむ・広げるでも拡大・縮小できます。マウスでは、ホイールで拡大・縮小、右ボタンのドラッグで回転と傾きの変更ができます。</p><p>スマホでは、1本指で見回します。2本指を広げる・つまむで拡大・縮小、そろえて横に動かすか、ひねると、画面の中央を軸に回ります。</p><p>「移動」の丸は、倒した方へ進みます。「向き」の丸（パソコンのみ）は、その場で見る向きと傾きを変えます。上昇と下降は、ボタンを押している間だけ動きます。</p><p>建物か建物の名前を押すと、近くへ移動して紹介が出ます。建物名を隠している間は、建物を押しても動きません。</p></details>
+<details><summary>実物との違い</summary>${m.note.map(t => `<p>${t}</p>`).join('')}</details><details><summary>出典</summary><p>${m.credit}</p></details>
+<details><summary>大学の情報</summary><p>${u.kind}大学、本部は${u.pref}。${u.grad ? '大学院のみの大学です。' : '学部と大学院があります。'}<br><a href="${esc(u.url)}">${esc(u.name)}の公式サイト</a></p></details>
+<p class="c-links"><a href="${L.list(up)}">大学一覧へ</a><a href="${L.about(up)}">このサイトについて</a></p></div></section>`; };
 const plinth = `<svg viewBox="0 0 480 270" role="img" aria-label="まだ何も載っていない模型の台"><path d="M240 50 450 145 240 240 30 145z" fill="#fff"/><path d="M30 145v16l210 95v-16z" fill="#c4d3da"/><path d="M450 145v16L240 256v-16z" fill="#a3b8c2"/><g fill="none" stroke="#13242e" stroke-width="2" stroke-dasharray="7 6"><path d="m235 88 70 32-54 24-70-32zM140 128l58 26-44 20-58-26zM318 134l50 23-66 30-50-23z"/></g></svg>`;
 
 const L = {home: up => P ? '#home' : up || './', list: up => P ? '#list' : `${up}list/`, about: up => P ? '#about' : `${up}about/`, sample: up => P ? '#sample' : `${up}sample/`, uni: (id, up) => P ? `#u-${id}` : `${up}u/${id}/`};
@@ -61,8 +74,8 @@ const list = up => `<section class="band"><div class="in"><h1>大学一覧</h1><
 <p id="hits" aria-live="polite">${unis.length}校</p><p id="none" hidden></p>
 ${Object.keys(AREAS).map(a => `<div class="area" data-a="${a}"><h2>${a}</h2><ul>${unis.filter(u => u.area === a).sort((x, y) => KINDS.indexOf(x.kind) - KINDS.indexOf(y.kind)).map(u => `<li data-t="${esc(u.name + ' ' + u.pref)}" data-k="${u.kind}" data-s="${u.grad ? 'g' : 'u'}"><a href="${L.uni(u.id, up)}">${esc(u.name)}<small>${u.kind}・${u.pref}・<span${u.map ? ' class="open"' : ''}>${u.map ? '公開中' : '準備中'}</span></small></a></li>`).join('')}</ul></div>`).join('')}</div></section>`;
 
-const uni = (u, up) => `<section class="band" style="padding-bottom:36px"><div class="in"><p class="crumb"><a href="${L.list(up)}">大学一覧</a> ＞ ${u.area}</p><h1>${esc(u.name)}</h1></div></section>
-${u.map ? (isCampus(u.id) ? campus : tour)(u.id, u.map, up) : `<section class="band foam"><div class="in empty"><div class="stack"><h2>3Dマップ準備中</h2><p>${u.grad ? '公開すると、研究科の建物や研究室のある棟を3Dで見られるようになります。' : '公開すると、学部の校舎と大学院の研究棟を3Dで見られるようになります。'}</p><a class="btn" href="${L.sample(up)}">見本で操作を試す</a></div>${plinth}</div></section>`}
+const uni = (u, up) => isCampus(u.id) && u.map ? campus(u, up) : `<section class="band" style="padding-bottom:36px"><div class="in"><p class="crumb"><a href="${L.list(up)}">大学一覧</a> ＞ ${u.area}</p><h1>${esc(u.name)}</h1></div></section>
+${u.map ? tour(u.id, u.map, up) : `<section class="band foam"><div class="in empty"><div class="stack"><h2>3Dマップ準備中</h2><p>${u.grad ? '公開すると、研究科の建物や研究室のある棟を3Dで見られるようになります。' : '公開すると、学部の校舎と大学院の研究棟を3Dで見られるようになります。'}</p><a class="btn" href="${L.sample(up)}">見本で操作を試す</a></div>${plinth}</div></section>`}
 <section class="band"><div class="in"><dl class="facts"><dt>設置者</dt><dd>${u.kind}</dd><dt>本部</dt><dd>${u.pref}</dd><dt>進学先</dt><dd>${u.grad ? '大学院のみ（学部はありません）' : '学部・大学院'}</dd><dt>公式サイト</dt><dd><a href="${esc(u.url)}">${esc(u.url)}</a></dd></dl><p class="note" style="margin-top:20px">入試や見学の最新情報は、大学の公式サイトで確認してください。</p></div></section>`;
 
 const M = loadMap('mihon');
@@ -123,7 +136,7 @@ ${rd('src/list.js', 'utf8')}</script><script src="viewer.js"></script>${live.fil
   for (const [id, path, title, f, desc = DESC[id]] of pages) {
     const up = '../'.repeat(path.split('/').length - 1), body = f(up), m = body.match(/data-map="([^"]+)"/)?.[1];
     mkdirSync(`${OUT}/${path}`, {recursive: true});
-    writeFileSync(`${OUT}/${path}index.html`, head(id === 'home' ? SITE : `${title}｜${SITE}`, desc) + `<link rel="stylesheet" href="${up}style.css${V}"></head><body>${top(up, id)}<main>${body}</main>${foot(up)}${m ? data(m, loadMap(m)) + scripts(m, up) : ''}${id === 'list' ? `<script src="${up}list.js${V}"></script>` : ''}</body></html>`);
+    writeFileSync(`${OUT}/${path}index.html`, head(id === 'home' ? SITE : `${title}｜${SITE}`, desc) + `<link rel="stylesheet" href="${up}style.css${V}"></head><body>${isCampus(m) ? `<main>${body}</main>` : `${top(up, id)}<main>${body}</main>${foot(up)}`}${m ? data(m, loadMap(m)) + scripts(m, up) : ''}${id === 'list' ? `<script src="${up}list.js${V}"></script>` : ''}</body></html>`);
   }
   writeFileSync(`${OUT}/${VERIFY}`, `google-site-verification: ${VERIFY}`);
   writeFileSync(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([, path]) => `<url><loc>${esc(BASE + path)}</loc></url>`).join('\n')}\n</urlset>\n`);
