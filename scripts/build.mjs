@@ -2,6 +2,7 @@
 import {readFileSync as rd, writeFileSync, mkdirSync, rmSync, existsSync, copyFileSync} from 'node:fs';
 import {buildSync} from 'esbuild';
 const P = process.argv.includes('--preview'), OUT = P ? 'preview' : 'docs', SITE = '大学3Dマップ';
+const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSebcZFlAJdUtctJun-H3hl3iaQCZX7Fst9l7mJCFFIvORq60g/viewform';
 process.chdir(new URL('..', import.meta.url).pathname);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
@@ -52,13 +53,14 @@ const sample = up => `<section class="band" style="padding-bottom:32px"><div cla
 const about = () => `<section class="band"><div class="in stack"><h1>このサイトについて</h1><p>${SITE}は、全国の大学のキャンパスを3Dマップにして展示するサイトです。大学や大学院への進学を考えている人が、キャンパスの様子を知る手がかりになることをめざしています。</p>
 <h2 style="padding-top:28px">公開の順番</h2><p>国立大学、公立大学、知名度の高い私立大学の順に、できたものから公開します。</p>
 <h2 style="padding-top:28px">大学公式サイトとの関係</h2><p>大学の公式サイトではありません。各大学とは関係のない個人が作っています。建物の形や位置は実際と違うことがあります。入試、見学、構内への立ち入りについては、各大学の案内を確認してください。</p>
-<h2 style="padding-top:28px">データの出典</h2><p>国立大学の一覧と公式サイトのリンクは、<a href="https://www.mext.go.jp/b_menu/link/daigaku1.htm">文部科学省の国立大学リンク集</a>をもとにしています。3Dマップの出典は、それぞれのマップの近くに書きます。</p></div></section>`;
+<h2 style="padding-top:28px">データの出典</h2><p>国立大学の一覧と公式サイトのリンクは、<a href="https://www.mext.go.jp/b_menu/link/daigaku1.htm">文部科学省の国立大学リンク集</a>をもとにしています。3Dマップの出典は、それぞれのマップの近くに書きます。</p>
+<h2 style="padding-top:28px">お問い合わせ</h2><p>間違いの指摘、3Dマップの希望、その他のお問い合わせは、Googleフォームで受け付けています。</p><p><a class="btn" href="${FORM}">お問い合わせフォーム</a></p></div></section>`;
 
 const FONT = 'https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap';
 const css = rd('src/style.css', 'utf8'), DESC = '大学や大学院への進学を考えている人のための、全国の大学の3Dマップ展示サイト。';
 const head = (t, up, extra = '') => `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${esc(t)}</title>${extra}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${DESC}"><link rel="stylesheet" href="${FONT}">`;
 const top = (up, cur) => `<header><a class="logo" href="${L.home(up)}">${SITE}</a><nav>${[['list', '大学一覧'], ['sample', '見本'], ['about', 'このサイトについて']].map(([k, t]) => `<a href="${L[k](up)}"${cur === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>`;
-const foot = up => `<footer><div class="in"><p>${SITE}<br>各大学の公式サイトではありません。</p><div><a href="${L.list(up)}">大学一覧</a><a href="${L.about(up)}">このサイトについて</a></div></div></footer>`;
+const foot = up => `<footer><div class="in"><p>${SITE}<br>各大学の公式サイトではありません。</p><div><a href="${L.list(up)}">大学一覧</a><a href="${L.about(up)}">このサイトについて</a><a href="${FORM}">お問い合わせ</a></div></div></footer>`;
 
 rmSync(OUT, {recursive: true, force: true}); mkdirSync(OUT);
 const js = (f, o) => buildSync({entryPoints: [f], bundle: true, minify: true, format: 'iife', charset: 'utf8', outfile: `${OUT}/${o}`, legalComments: 'eof'});
