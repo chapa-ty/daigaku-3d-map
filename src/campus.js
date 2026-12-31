@@ -445,7 +445,7 @@ EL.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)retur
 const wide=v=>{EL.classList.toggle('full',v);document.documentElement.style.overflow=v?'hidden':'';$('full').textContent=v?'元の大きさ':'広げる';size();cv.focus({preventScroll:true})};
 $('full').onclick=()=>wide(!EL.classList.contains('full'));addEventListener('keydown',e=>{if(e.key=='Escape'&&EL.classList.contains('full'))wide(false)});addEventListener('hashchange',()=>EL.classList.contains('full')&&wide(false));
 $('tm').onclick=()=>setTime((tm+1)%3);$('lb').onclick=()=>{names=!names;$('lb').textContent=names?'名前を隠す':'名前を出す';pick(null)};pick(null);
-box.prepend(cv);size();view('all',1);tick(0);setTime(0);await warm();['tm','lb','full','stick','up','down'].forEach(i=>$(i).hidden=false);msg.remove();new ResizeObserver(size).observe(box);
+box.prepend(cv);size();view('all',1);tick(0);setTime(0);cv.style.visibility='hidden';await warm();cv.style.visibility='';['tm','lb','full','stick','up','down'].forEach(i=>$(i).hidden=false);msg.remove();new ResizeObserver(size).observe(box);
 const V=new T.Vector3();
 // 名前: 遠い時は区域の名前だけ、近づくと手前の建物の名前を数個だけ出す。建物に隠れたものは出さない
 const AREA=INFO.area.map(a=>{const e=document.createElement('span');e.className='a';e.textContent=a[0];$('labs').append(e);return{el:e,at:[a[1],a[2],a[3]],near:a[4]}});
