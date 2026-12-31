@@ -11,10 +11,10 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .band{padding:clamp(40px,6vw,84px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
 .foam{background:var(--foam)}.pale{background:var(--foam2)}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;padding:8px max(5vw,16px);background:#fff}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;padding:8px max(5vw,16px,calc(50% - 620px));background:#fff}
 header a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 header .logo{font-weight:900;font-size:19px}nav{display:flex;gap:20px}nav a:hover,nav [aria-current]{text-decoration:underline;text-decoration-thickness:3px}
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);align-items:center;padding-left:max(5vw,16px,calc(50vw - 620px))}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);align-items:center;padding-left:max(5vw,16px,calc(50% - 620px))}
 .hero>div:first-child{padding-block:40px;display:grid;gap:22px;justify-items:start}
 .hero .viewer{height:min(76vh,660px);min-height:420px}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
