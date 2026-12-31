@@ -133,7 +133,8 @@ ${rd('src/list.js', 'utf8')}</script><script src="viewer.js"></script>${live.fil
   for (const [id, path, title, f, desc = DESC[id]] of pages) {
     const up = '../'.repeat(path.split('/').length - 1), body = f(up), m = body.match(/data-map="([^"]+)"/)?.[1];
     mkdirSync(`${OUT}/${path}`, {recursive: true});
-    writeFileSync(`${OUT}/${path}index.html`, head(id === 'home' ? SITE : `${title}｜${SITE}`, desc) + `<link rel="stylesheet" href="${up}style.css${V}"></head><body>${isCampus(m) ? `<main>${body}</main>` : `${top(up, id)}<main>${body}</main>${foot(up)}`}${m ? data(m, loadMap(m)) + scripts(m, up) : ''}${id === 'list' ? `<script src="${up}list.js${V}"></script>` : ''}</body></html>`);
+    // マップのページは、CSSの読み込みだけ失敗して画面が崩れることがないように、HTMLに入れる
+    writeFileSync(`${OUT}/${path}index.html`, head(id === 'home' ? SITE : `${title}｜${SITE}`, desc) + `${isCampus(m) ? `<style>${css}</style>` : `<link rel="stylesheet" href="${up}style.css${V}">`}</head><body>${isCampus(m) ? `<main>${body}</main>` : `${top(up, id)}<main>${body}</main>${foot(up)}`}${m ? data(m, loadMap(m)) + scripts(m, up) : ''}${id === 'list' ? `<script src="${up}list.js${V}"></script>` : ''}</body></html>`);
   }
   writeFileSync(`${OUT}/${VERIFY}`, `google-site-verification: ${VERIFY}`);
   writeFileSync(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([, path]) => `<url><loc>${esc(BASE + path)}</loc></url>`).join('\n')}\n</urlset>\n`);
