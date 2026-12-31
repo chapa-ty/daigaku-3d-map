@@ -420,7 +420,7 @@ const aim=()=>{const c=Math.cos(YP[1]);dir.set(Math.sin(YP[0])*c,Math.sin(YP[1])
 const ang=(p,t)=>{const x=t[0]-p[0],y=t[1]-p[1],z=t[2]-p[2];return[Math.atan2(x,-z),Math.max(-1.55,Math.min(1.55,Math.atan2(y,Math.hypot(x,z))))]};
 // 建物と地面にはぶつかる
 const hit=(x,y,z)=>(TG[Math.floor(x/40)+','+Math.floor(z/40)]||[]).some(a=>y<a.h+1.4&&inside(x,z,a.p))||all.some(a=>y<a.y+a.h+1.4&&x>a.bb[0]-1.2&&x<a.bb[1]+1.2&&z>a.bb[2]-1.2&&z<a.bb[3]+1.2&&[[0,0],[1.1,0],[-1.1,0],[0,1.1],[0,-1.1]].some(o=>inR(x+o[0],z+o[1],a.R)));
-const step=(dx,dy,dz)=>{const p=cam.position,n=Math.max(1,Math.ceil(Math.hypot(dx,dy,dz)/1)),free=hit(p.x,p.y,p.z);for(let i=0;i<n;i++){const x=Math.max(BD[0],Math.min(BD[1],p.x+dx/n)),z=Math.max(BD[2],Math.min(BD[3],p.z+dz/n));if(free||!hit(x,p.y,p.z))p.x=x;if(free||!hit(p.x,p.y,z))p.z=z;const y=Math.max(1.6+hy(p.x,p.z),Math.min(1600,p.y+dy/n));if(free||!hit(p.x,y,p.z))p.y=y}};
+const step=(dx,dy,dz)=>{const p=cam.position,n=Math.max(1,Math.ceil(Math.hypot(dx,dy,dz)/1)),free=hit(p.x,p.y,p.z);for(let i=0;i<n;i++){const x=Math.max(Math.min(BD[0],p.x),Math.min(Math.max(BD[1],p.x),p.x+dx/n)),z=Math.max(Math.min(BD[2],p.z),Math.min(Math.max(BD[3],p.z),p.z+dz/n));if(free||!hit(x,p.y,p.z))p.x=x;if(free||!hit(p.x,p.y,z))p.z=z;const y=Math.max(1.6+hy(p.x,p.z),Math.min(1600,p.y+dy/n));if(free||!hit(p.x,y,p.z))p.y=y}};
 // 動いている間は、端末の速さに合わせて解像度を下げる。止まったら元に戻す
 const PR=Math.min(devicePixelRatio,2);let lowR=Math.min(PR,1.5),slow=0,idle=0;const setPR=p=>{if(Math.abs(R.getPixelRatio()-p)>.01){R.setPixelRatio(p);dirty=true}};
 let ts=0;const busy=dt=>{setPR(lowR);const n=performance.now(),c=sun.target.position,r=sun.shadow.camera.right;if(n-ts>900&&(Math.hypot(ctl.target.x-c.x,ctl.target.z-c.z)>r*.75&&r<440||ALT()>r*1.6&&r<440)){ts=n;shade()}if(dt<400){slow=slow*.85+dt*.15;if(slow>42&&lowR>.7){lowR=Math.max(.7,lowR*.8);slow=20}}clearTimeout(idle);idle=setTimeout(()=>{setPR(PR);shade()},220)};
@@ -456,9 +456,14 @@ cv.setAttribute('aria-label',INFO.campus+'の3Dモデル。建物の紹介は、
 // 画面中央の地点(焦点)を軸にした動き。pivot: 焦点を決める zoomBy: k倍の距離へ orbit: 真上から見て時計回りに景色を回す
 const pivot=()=>{fly=null;push=0;cam.updateMatrixWorld();const rc=new T.Raycaster();rc.setFromCamera({x:0,y:0},cam);const h=rc.intersectObjects([...PICK,...TOWN],false)[0],t=ctl.target;return h&&h.distance<cam.position.distanceTo(t)?h.point.clone():t.clone()};
 const zoomBy=(c,k)=>{const d=cam.position.distanceTo(c),m=d-Math.max(8,Math.min(1500,d*k));if(d>8||m<0)step(dir.x*m,dir.y*m,dir.z*m)};
-const orbit=(o,r)=>{const p=cam.position,x=p.x-o.x,z=p.z-o.z,c=Math.cos(-r),s=Math.sin(-r),X=o.x+x*c-z*s,Z=o.z+x*s+z*c;if((!hit(X,p.y,Z)||hit(p.x,p.y,p.z))&&X>BD[0]&&X<BD[1]&&Z>BD[2]&&Z<BD[3]){p.x=X;p.z=Z;YP[0]-=r;const m=1.6+hy(X,Z);if(p.y<m){p.y=m;YP[1]=Math.atan2(o.y-m,Math.hypot(o.x-X,o.z-Z))}}};// 回った先の地面が高ければ、上がって中心を見直す
+// 何周でも止まらずに回る。行く手に建物や丘があれば、手前からなめらかに上がって越え、過ぎたら元の高さに戻る
+const spot=(o,d,Y,e)=>{const c=Math.cos(e)*d;return[o.x-Math.sin(Y)*c,o.y+Math.sin(e)*d,o.z+Math.cos(Y)*c]},open_=(o,d,Y,e)=>{const[x,y,z]=spot(o,d,Y,e);return y>=1.6+hy(x,z)&&!hit(x,y,z)};
+const over=(o,d,Y,e)=>{for(let a=e;a<1.54;a+=.03)if(open_(o,d,Y,a))return a;return e};
+const orbit=(o,r)=>{const d=cam.position.distanceTo(o),Y=YP[0]-r,g=.04,k=Math.round(Y/g),now=-YP[1];if(o.e==null)o.e=now;if(o.d==null||Math.abs(o.d-d)>.01||o.e0!=o.e){o.d=d;o.e0=o.e;o.N=new Map()}
+ let e=o.e;for(let i=k-20;i<=k+20;i++){let n=o.N.get(i);if(n==null)o.N.set(i,n=over(o,d,i*g,o.e));e=Math.max(e,n-1.6*Math.max(0,Math.abs(Y-i*g)-g))}
+ const m=Math.abs(r)*2+.004;e=now+Math.max(-m,Math.min(m,e-now));YP[0]=Y;YP[1]=-e;cam.position.set(...spot(o,d,Y,e))};
 // 焦点を軸に、見下ろす角度を変える
-const tilt=(o,a)=>{const v=YP[1]+a,n=a<0?Math.max(-1.55,v):Math.min(Math.max(-.05,YP[1]),v),d=cam.position.distanceTo(o),c=Math.cos(n),x=o.x-Math.sin(YP[0])*c*d,y=o.y-Math.sin(n)*d,z=o.z+Math.cos(YP[0])*c*d;if(y>=1.6+hy(x,z)&&!hit(x,y,z)&&x>BD[0]&&x<BD[1]&&z>BD[2]&&z<BD[3]){cam.position.set(x,y,z);YP[1]=n}};
+const tilt=(o,a)=>{const now=-YP[1],d=cam.position.distanceTo(o);let e=Math.min(1.55,now-a);if(a>0)e=Math.min(now,over(o,d,YP[0],Math.max(e,Math.min(.05,now))));o.e=e;YP[1]=-e;cam.position.set(...spot(o,d,YP[0],e))};
 // 左右と上下の回り込み。小さな手ぶれで傾かないよう、片方の動きがはっきり大きい間は、もう片方を止める
 const swing=(s,x,y)=>{s.X=s.X*.9+Math.abs(x);s.Y=s.Y*.9+Math.abs(y);if(x&&s.X>s.Y*.4)orbit(s.c,x);if(y&&s.Y>s.X*.4)tilt(s.c,y)};
 // 2本指: 広げる・つまむで近づく・離れる、ひねると焦点を軸に回る、そろえて滑らせると焦点を中心に回り込む。
