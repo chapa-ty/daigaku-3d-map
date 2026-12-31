@@ -419,13 +419,22 @@ const focus=id=>{const P=O[id].b.parts,bb=[1e9,-1e9,1e9,-1e9];let H=0;P.forEach(
  const e=best?best.e:[cx,H+90,cz+60],t=[cx,H*.45,cz],a=ang(e,t),y=YP[0]+Math.atan2(Math.sin(a[0]-YP[0]),Math.cos(a[0]-YP[0]));vel.set(0,0,0);push=0;press();fly={t:calm.matches?1:0,p0:p.clone(),p1:new T.Vector3(...e),a0:[...YP],a1:[y,a[1]],f0:cam.fov,f1:fov}};
 const choose=id=>{if(!names)return;pick(id);if(id){size();focus(id)}};
 // 画面: 1本指(ドラッグ)で向きを変える。2本指やホイールで前後に進む
-cv.setAttribute('aria-label',INFO.campus+'の3Dモデル。W A S D で移動、E と Q で上昇と下降');cv.tabIndex=0;const PT=new Map();let dn=null,gap=0;
+cv.setAttribute('aria-label',INFO.campus+'の3Dモデル。W A S D で移動、E と Q で上昇と下降');cv.tabIndex=0;const PT=new Map();let dn=null;
+// 2本指: 広げる・つまむで画面中央の地点へ近づく・離れる、ひねるとその地点を軸に回る
+let two=null;const pinch=()=>{const[a,b]=[...PT.values()],g=Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])),an=Math.atan2(b[1]-a[1],b[0]-a[0]),p=cam.position;
+ if(!two){fly=null;push=0;vel.set(0,0,0);cam.updateMatrixWorld();const rc=new T.Raycaster();rc.setFromCamera({x:0,y:0},cam);const h=rc.intersectObjects([...PICK,...TOWN],false)[0],t=ctl.target,near=h&&h.distance<p.distanceTo(t);two={g,an,turn:0,c:near?h.point.clone():t.clone()};return}
+ const d=p.distanceTo(two.c),k=Math.max(8,Math.min(1500,d*two.g/g)),m=d-k;if(d>8||m<0)step(dir.x*m,dir.y*m,dir.z*m);two.g=g;
+ let r=Math.atan2(Math.sin(an-two.an),Math.cos(an-two.an));two.an=an;
+ // 広げるだけのつもりの小さなひねりでは回さない
+ if(!two.on){two.turn+=r;if(Math.abs(two.turn)<.12)r=0;else{two.on=1;r=0}}
+ if(r){const x=p.x-two.c.x,z=p.z-two.c.z,c=Math.cos(-r),s=Math.sin(-r),X=two.c.x+x*c-z*s,Z=two.c.z+x*s+z*c;if((!hit(X,p.y,Z)||hit(p.x,p.y,p.z))&&X>BD[0]&&X<BD[1]&&Z>BD[2]&&Z<BD[3]){p.x=X;p.z=Z;YP[0]-=r}}
+ press();aim();busy(20)};
 const far=()=>Math.max(6,Math.min(160,cam.position.y*.5));
-cv.addEventListener('pointerdown',e=>{cv.focus({preventScroll:true});try{cv.setPointerCapture(e.pointerId)}catch(_){}PT.set(e.pointerId,[e.clientX,e.clientY]);dn=PT.size==1?[e.clientX,e.clientY]:null;gap=0});
+cv.addEventListener('pointerdown',e=>{cv.focus({preventScroll:true});try{cv.setPointerCapture(e.pointerId)}catch(_){}PT.set(e.pointerId,[e.clientX,e.clientY]);dn=PT.size==1?[e.clientX,e.clientY]:null;two=null});
 cv.addEventListener('pointermove',e=>{const o=PT.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];PT.set(e.pointerId,[e.clientX,e.clientY]);
  if(PT.size==1){if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<=7)return;const s=cam.fov*Math.PI/180/box.clientHeight*1.15;fly=null;YP[0]-=dx*s;YP[1]=Math.max(-1.55,Math.min(1.4,YP[1]+dy*s));press();aim();busy(20)}
- else if(PT.size==2){const[a,b]=[...PT.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap){fly=null;push+=(g-gap)/box.clientHeight*far()*5}gap=g}});
-const lost=e=>{PT.delete(e.pointerId);gap=0};cv.addEventListener('pointercancel',e=>{lost(e);dn=null});
+ else if(PT.size==2)pinch()});
+const lost=e=>{PT.delete(e.pointerId);two=null};cv.addEventListener('pointercancel',e=>{lost(e);dn=null});
 cv.addEventListener('pointerup',e=>{const d=dn;lost(e);dn=null;if(!d||Math.hypot(e.clientX-d[0],e.clientY-d[1])>7)return;const r=cv.getBoundingClientRect(),rc=new T.Raycaster();cam.updateMatrixWorld();rc.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);if(!names)return;for(const i in O){const q=O[i].el;if(q.style.visibility!='visible')continue;const c=q.getBoundingClientRect();if(e.clientX>c.left-4&&e.clientX<c.right+4&&e.clientY>c.top-6&&e.clientY<c.bottom+6){choose(i);return}}const h=rc.intersectObjects([...PICK,...TOWN],false)[0];choose(h&&h.object.bid||null)});
 cv.addEventListener('wheel',e=>{if(document.activeElement!==cv&&!EL.classList.contains('full'))return;e.preventDefault();fly=null;push+=Math.max(-1,Math.min(1,-e.deltaY*(e.deltaMode?33:1)/100))*far()*.55},{passive:false});
 // キーボード
