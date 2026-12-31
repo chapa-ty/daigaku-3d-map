@@ -5,6 +5,7 @@ const P = process.argv.includes('--preview'), OUT = P ? 'preview' : 'docs', SITE
 const BASE = 'https://chapa-ty.github.io/daigaku-3d-map/'; // 公開先のURL。変わったらここを直す
 const VERIFY = 'google7b6fb165868f1aba.html'; // Search Consoleの所有者確認。消すと確認が外れる
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSebcZFlAJdUtctJun-H3hl3iaQCZX7Fst9l7mJCFFIvORq60g/viewform';
+const V = '?v=' + Date.now().toString(36); // 更新直後に古いCSSやJSと混ざらないように付ける
 process.chdir(new URL('..', import.meta.url).pathname);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
@@ -35,7 +36,7 @@ const tour = (id, m, up) => `<section class="tour" data-tour>${viewer(id, up)}<d
 <p class="note">ドラッグで回転、右下のボタンか2本指で拡大します。${esc(m.credit || '')}</p></div></section>`;
 // 自由に飛び回れるキャンパス。動かすのは src/campus.js。credit と note は map.json に書いたHTMLをそのまま出す
 const tri = d => `<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
-const campus = (id, m, up) => `<section class="campus" data-map="${id}" data-base="${up}maps/${id}/"><div class="c-main"><div class="c-v"><div class="c-msg" role="status">3Dマップを読み込み中</div><div class="c-labs"></div>
+const campus = (id, m, up) => `<section class="campus" data-map="${id}" data-base="${up}maps/${id}/" data-v="${V}"><div class="c-main"><div class="c-v"><div class="c-msg" role="status">3Dマップを読み込み中</div><div class="c-labs"></div>
 <button type="button" class="c-tm" hidden aria-label="時間帯の切り替え">昼</button><button type="button" class="c-lb" hidden>名前を隠す</button><button type="button" class="c-full" hidden>広げる</button><div class="c-stick" hidden aria-hidden="true"><div class="c-knob"></div></div>
 <button type="button" class="c-up" hidden>${tri('M9 1 17 11H1z')}上昇</button><button type="button" class="c-down" hidden>${tri('M9 11 1 1h16z')}下降</button></div><div class="c-views" role="group" aria-label="見る場所"></div></div>
 <div class="c-side"><p class="c-hint">左の丸で移動、ドラッグで見回す、右のボタンで上昇と下降</p><div class="c-d" aria-live="polite"></div>
@@ -98,7 +99,7 @@ for (const id of [...(P ? [] : ['mihon']), ...live.map(u => u.id)]) {
   // その大学だけの造形。campus.js より先に読み、window.CAMPUS_MODEL[ID] に入れる
   if (isCampus(id) && existsSync(`${d}/model.js`)) buildSync({stdin: {contents: `import m from './model.js';(window.CAMPUS_MODEL??={})[${JSON.stringify(id)}]=m`, resolveDir: d}, bundle: true, minify: true, format: 'iife', charset: 'utf8', outfile: `${o}/model.js`});
 }
-const scripts = (id, up) => isCampus(id) ? `${existsSync(`data/maps/${id}/model.js`) ? `<script src="${up}maps/${id}/model.js"></script>` : ''}<script src="${up}campus.js"></script>` : `<script src="${up}viewer.js"></script>`;
+const scripts = (id, up) => isCampus(id) ? `${existsSync(`data/maps/${id}/model.js`) ? `<script src="${up}maps/${id}/model.js${V}"></script>` : ''}<script src="${up}campus.js${V}"></script>` : `<script src="${up}viewer.js${V}"></script>`;
 const pages = [['home', '', SITE, home], ['list', 'list/', '大学一覧', list], ['sample', 'sample/', '見本のキャンパス', sample], ['about', 'about/', 'このサイトについて', about], ...unis.map(u => [`u-${u.id}`, `u/${u.id}/`, u.name, up => uni(u, up), uniDesc(u)])];
 if (P) {
   const maps = [['mihon', M], ...live.map(u => [u.id, u.map])];
@@ -111,7 +112,7 @@ ${rd('src/list.js', 'utf8')}</script><script src="viewer.js"></script>${live.fil
   for (const [id, path, title, f, desc = DESC[id]] of pages) {
     const up = '../'.repeat(path.split('/').length - 1), body = f(up), m = body.match(/data-map="([^"]+)"/)?.[1];
     mkdirSync(`${OUT}/${path}`, {recursive: true});
-    writeFileSync(`${OUT}/${path}index.html`, head(id === 'home' ? SITE : `${title}｜${SITE}`, desc) + `<link rel="stylesheet" href="${up}style.css"></head><body>${top(up, id)}<main>${body}</main>${foot(up)}${m ? data(m, loadMap(m)) + scripts(m, up) : ''}${id === 'list' ? `<script src="${up}list.js"></script>` : ''}</body></html>`);
+    writeFileSync(`${OUT}/${path}index.html`, head(id === 'home' ? SITE : `${title}｜${SITE}`, desc) + `<link rel="stylesheet" href="${up}style.css${V}"></head><body>${top(up, id)}<main>${body}</main>${foot(up)}${m ? data(m, loadMap(m)) + scripts(m, up) : ''}${id === 'list' ? `<script src="${up}list.js${V}"></script>` : ''}</body></html>`);
   }
   writeFileSync(`${OUT}/${VERIFY}`, `google-site-verification: ${VERIFY}`);
   writeFileSync(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([, path]) => `<url><loc>${esc(BASE + path)}</loc></url>`).join('\n')}\n</urlset>\n`);

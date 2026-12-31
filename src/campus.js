@@ -10,7 +10,7 @@ const INFO=JSON.parse(document.getElementById('map-'+ID).textContent),MD=(window
 const BD=INFO.bound,HR=INFO.haze;let seenNow=true;new IntersectionObserver(es=>{seenNow=es[es.length-1].isIntersecting}).observe(box);
 const fail=e=>{console.error(e);(msg.isConnected?msg:$('d')).textContent='3Dを表示できませんでした。建物の紹介は下の一覧で読めます。'};
 (async()=>{
-const J=await fetch(base+'campus.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+const J=await fetch(base+'campus.json'+EL.dataset.v).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
 let F0=0,FH=3.8,dirty=true,sel=null,names=true,ctl;const O={},PICK=[],GRP=[];
 const wait=()=>new Promise(r=>setTimeout(r,0)),W=p=>p;
 const col=c=>new T.Color(c).convertSRGBToLinear(),BX=new T.BoxGeometry(1,1,1),lerp=(a,b,t)=>a+(b-a)*t;
@@ -263,7 +263,7 @@ const NL=[],pool=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:
 const G={as:mat(0x6b6d6e,{p:'asph'}),as2:mat(0x7f807d,{p:'asph'}),con:mat(0xaeaa9e,{p:'conc'}),gr:mat(0x52692f,{p:'grass'}),gr2:mat(0x68753f,{p:'grass'}),soil:mat(0x967857,{p:'soil'}),pav:mat(0xb59b89,{p:'paver'}),f1:mat(0x75743f,{p:'field'}),f2:mat(0x84704d,{p:'field'}),f3:mat(0x5a7233,{p:'field'}),wat:new T.MeshStandardMaterial({color:col(0x3b5a55),roughness:.12,metalness:.25,envMapIntensity:1.1})};
 // ---- 地面 ----
 // 草・砂・舗装の広がりは、航空写真から作った下絵(ground.jpg)で塗り分ける
-const maskT=await fetch(base+'ground.jpg').then(r=>{if(!r.ok)throw Error(r.status);return r.blob()}).then(createImageBitmap).then(b=>{const c=document.createElement('canvas');c.width=b.width;c.height=b.height;c.getContext('2d').drawImage(b,0,0);const t=new T.CanvasTexture(c);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=8;return t});
+const maskT=await fetch(base+'ground.jpg'+EL.dataset.v).then(r=>{if(!r.ok)throw Error(r.status);return r.blob()}).then(createImageBitmap).then(b=>{const c=document.createElement('canvas');c.width=b.width;c.height=b.height;c.getContext('2d').drawImage(b,0,0);const t=new T.CanvasTexture(c);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=8;return t});
 const landM=(()=>{const m=mat(0xa49d90,{p:'conc',amt:.7}),old=m.onBeforeCompile,[x0,x1,z0,z1]=J.gr;m.onBeforeCompile=s=>{old(s);s.uniforms.uG={value:maskT};s.fragmentShader='uniform sampler2D uG;\n'+s.fragmentShader.replace('diffuseColor.rgb=c;}',`vec4 gk=texture2D(uG,(vWP.xz-vec2(${x0}.,${z0}.))/vec2(${x1-x0}.,${z1-z0}.));float n1=fbm(q*.8),n2=vn(q*5.),n3=vn(q*vec2(17.,17.)),nr=1.-smoothstep(.1,.6,fwidth(q.x)*7.);
  float gw=smoothstep(.34,.62,gk.r+(n1-.5)*.1+(n2-.5)*.08*nr),sw=smoothstep(.12,.42,gk.g+(n1-.5)*.16);float br=mix(.72,1.22,smoothstep(.3,.95,gk.b));
  vec3 gc=mix(vec3(.058,.094,.024),vec3(.128,.162,.052),clamp(n1*.75+gk.b*.4-.12,0.,1.));gc*=mix(1.,.66+.68*n3,nr)*(.88+.24*n2);
@@ -371,7 +371,7 @@ const town=J=>{const h2=a=>{const r=[];for(let i=0;i<a.length;i+=2)r.push([a[i]/
  const m=haze(new T.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,envMapIntensity:.55}));
  for(const k in C){const c=C[k],g=new T.BufferGeometry(),G=new T.Group();g.setAttribute('position',new T.Float32BufferAttribute(c.P,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(c.N),4,true));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(c.K),4,true));g.computeBoundingSphere();const o=mesh(g,m,G);o.frustumCulled=false;scene.add(G);TOWN.push(o);reg(G,g.boundingSphere.clone())}};
 const TOWN=[],TG={};
-await fetch(base+'town.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(town).catch(e=>console.warn('town',e));
+await fetch(base+'town.json'+EL.dataset.v).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(town).catch(e=>console.warn('town',e));
 for(let i=0;i<J.b.length;i++){if(MD.custom&&MD.custom[J.b[i].id])continue;building(J.b[i]);if(i%4==3){msg.textContent='建物を組み立て中 '+(i+1)+' / '+J.b.length;await wait()}}
 flush();
 for(const id in MD.custom||{})MD.custom[id](KIT);
