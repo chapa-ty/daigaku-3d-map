@@ -26,8 +26,10 @@ header .logo{font-weight:900;font-size:19px}nav{display:flex;gap:20px}nav a:hove
 .pin::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff;border:3px solid var(--ink)}.pin:hover::after,.pin.on::after{background:var(--red);inset:5px}
 .tip{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap}
 .tip:not(:empty){margin:-52px 0 0 -2.5em;background:var(--ink);color:#fff;font-weight:700;font-size:15px;line-height:1;padding:9px 12px}
-.zoom{position:absolute;right:16px;bottom:16px;display:flex;background:#fff}
-.zoom button{min-width:44px;height:44px;border:0;background:none;cursor:pointer;font-weight:700}.zoom button:hover{background:var(--foam2)}
+.whole{position:absolute;right:16px;bottom:16px;min-width:64px;height:44px;border:0;background:#fff;cursor:pointer;font-weight:700}.whole:hover{background:var(--foam2)}
+.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);color:#fff;font-weight:700;padding:10px 16px;pointer-events:none;width:max-content;max-width:calc(100% - 32px);text-align:center}
+.side h2{font-size:17px;margin-top:22px}.side h2:first-child{margin-top:0}.side .seg{margin-top:8px}.side dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:8px 0 14px;font-size:15px}.side dt{font-weight:700}.side dd{margin:0}
+.side .c-pc{display:none}@media(hover:hover) and (pointer:fine){.side .c-sp{display:none}.side dl.c-pc{display:grid}.side span.c-pc{display:inline}}
 .note{font-size:14px;color:var(--soft)}.hero .note,.foam .note{color:var(--ink)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,80px);margin-top:32px}
 .two h3{font-size:24px;margin-bottom:10px}.two li{padding:12px 0;border-top:1px solid var(--line)}.two ul{margin-top:18px}

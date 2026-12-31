@@ -28,16 +28,16 @@ const unis = rd('data/universities.tsv', 'utf8').trim().split('\n').map(l => {
 if (new Set(unis.map(u => u.id)).size !== unis.length) throw new Error('IDが重複しています');
 const live = unis.filter(u => u.map);
 
-const viewer = (id, up) => `<div class="viewer" data-map="${id}" data-model="${up}maps/${id}/model.glb"><p class="load">3Dマップを読み込み中</p><span class="tip" hidden></span>
-<div class="zoom"><button type="button" data-zoom="-" aria-label="縮小">−</button><button type="button" data-zoom="0">全体</button><button type="button" data-zoom="+" aria-label="拡大">＋</button></div></div>`;
-const data = (id, m) => `<script type="application/json" id="map-${id}">${json(isCampus(id) ? {...m, buildings: undefined, note: undefined, credit: undefined} : m)}</script>`;
-const tour = (id, m, up) => `<section class="tour" data-tour>${viewer(id, up)}<div class="side"><div class="seg" role="group" aria-label="見る人で建物を絞る">${[['', 'すべて'], ['学部', '学部'], ['大学院', '大学院']].map(([v, t]) => `<button type="button" data-use="${v}" aria-pressed="${!v}">${t}</button>`).join('')}</div>
-<ul>${m.buildings.map(b => `<li><button type="button" data-b="${esc(b.id)}" aria-expanded="false">${esc(b.name)}<small>${esc((b.for || []).join('・'))}</small></button><p>${esc(b.text)}</p></li>`).join('')}</ul>
-<p class="note">ドラッグで回転、右下のボタンか2本指で拡大します。${esc(m.credit || '')}</p></div></section>`;
-// 自由に飛び回れるキャンパス。動かすのは src/campus.js。credit と note は map.json に書いたHTMLをそのまま出す
 const dl = (c, L) => `<dl class="${c}">${L.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
 const steer = dl('c-pc', [['ドラッグ', '地図をつかんで移動'], ['つまむ・広げる', '拡大・縮小'], ['2本指で滑らせる', '画面の中央を中心に、上下左右へ回り込む'], ['クリック', '建物に近づいて紹介']])
   + dl('c-sp', [['1本指', '地図をつかんで移動'], ['つまむ・広げる', '拡大・縮小'], ['2本指で滑らせる', '画面の中央を中心に、上下左右へ回り込む'], ['建物をタップ', '近づいて紹介']]);
+const viewer = (id, up) => `<div class="viewer" data-map="${id}" data-model="${up}maps/${id}/model.glb"><p class="load">3Dマップを読み込み中</p><span class="tip" hidden></span>
+<button type="button" class="whole" data-zoom="0">全体</button></div>`;
+const data = (id, m) => `<script type="application/json" id="map-${id}">${json(isCampus(id) ? {...m, buildings: undefined, note: undefined, credit: undefined} : m)}</script>`;
+const tour = (id, m, up) => `<section class="tour" data-tour>${viewer(id, up)}<div class="side"><h2>操作方法</h2><p class="note"><span class="c-pc">最初に、模型を1回クリックします。</span><span class="c-sp">最初に、模型を1回タップします。</span></p>${steer}<h2>建物</h2><div class="seg" role="group" aria-label="見る人で建物を絞る">${[['', 'すべて'], ['学部', '学部'], ['大学院', '大学院']].map(([v, t]) => `<button type="button" data-use="${v}" aria-pressed="${!v}">${t}</button>`).join('')}</div>
+<ul>${m.buildings.map(b => `<li><button type="button" data-b="${esc(b.id)}" aria-expanded="false">${esc(b.name)}<small>${esc((b.for || []).join('・'))}</small></button><p>${esc(b.text)}</p></li>`).join('')}</ul>
+<p class="note">操作は、大学の3Dマップと同じです。この見本では、模型の外を押すと、ページのスクロールに戻ります。${esc(m.credit || '')}</p></div></section>`;
+// 自由に飛び回れるキャンパス。動かすのは src/campus.js。credit と note は map.json に書いたHTMLをそのまま出す
 const x = '<button type="button" class="c-x" aria-label="閉じる">×</button>';
 const NOTE = '大学の公式サイトではありません。建物の形や位置は、実際と違うことがあります。';
 const campus = (u, up) => { const {id, map: m} = u; return `<section class="campus" data-map="${id}" data-base="${up}maps/${id}/" data-v="${V}"><div class="c-v"><div class="c-msg" role="status">3Dマップを読み込み中</div><div class="c-labs"></div></div>
