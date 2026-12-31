@@ -35,24 +35,21 @@ const tour = (id, m, up) => `<section class="tour" data-tour>${viewer(id, up)}<d
 <ul>${m.buildings.map(b => `<li><button type="button" data-b="${esc(b.id)}" aria-expanded="false">${esc(b.name)}<small>${esc((b.for || []).join('・'))}</small></button><p>${esc(b.text)}</p></li>`).join('')}</ul>
 <p class="note">ドラッグで回転、右下のボタンか2本指で拡大します。${esc(m.credit || '')}</p></div></section>`;
 // 自由に飛び回れるキャンパス。動かすのは src/campus.js。credit と note は map.json に書いたHTMLをそのまま出す
-const tri = d => `<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
 const dl = (c, L) => `<dl class="${c}">${L.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
-const steer = dl('c-pc', [['ドラッグ', '地図をつかんで移動'], ['2本指で上下', '拡大・縮小'], ['2本指で左右', '中央を軸に回転'], ['クリック', '建物に近づいて紹介']])
-  + dl('c-sp', [['1本指', '見回す'], ['つまむ・広げる', '拡大・縮小'], ['2本指で横へ', '中央を軸に回転'], ['左下の丸', '移動'], ['建物をタップ', '近づいて紹介']]);
+const steer = dl('c-pc', [['ドラッグ', '地図をつかんで移動'], ['つまむ・広げる', '拡大・縮小'], ['2本指で滑らせる', '画面の中央を中心に、上下左右へ回り込む'], ['クリック', '建物に近づいて紹介']])
+  + dl('c-sp', [['1本指', '地図をつかんで移動'], ['つまむ・広げる', '拡大・縮小'], ['2本指で滑らせる', '画面の中央を中心に、上下左右へ回り込む'], ['建物をタップ', '近づいて紹介']]);
 const x = '<button type="button" class="c-x" aria-label="閉じる">×</button>';
 const NOTE = '大学の公式サイトではありません。建物の形や位置は、実際と違うことがあります。';
 const campus = (u, up) => { const {id, map: m} = u; return `<section class="campus" data-map="${id}" data-base="${up}maps/${id}/" data-v="${V}"><div class="c-v"><div class="c-msg" role="status">3Dマップを読み込み中</div><div class="c-labs"></div></div>
 <div class="c-bar"><button type="button" class="c-menub" aria-expanded="false">メニュー</button><h1><small>${esc(u.name)}</small> ${esc(m.campus)}</h1><button type="button" class="c-findb" aria-expanded="false">検索</button></div>
-<button type="button" class="c-tm" hidden aria-label="時間帯の切り替え">昼</button><div class="c-d" hidden aria-live="polite"></div>
-<div class="c-stick" hidden aria-hidden="true"><div class="c-knob">移動</div></div><div class="c-look" hidden aria-hidden="true"><div class="c-knob">向き</div></div>
-<button type="button" class="c-up" hidden>${tri('M9 1 17 11H1z')}上昇</button><button type="button" class="c-down" hidden>${tri('M9 11 1 1h16z')}下降</button>
+<div class="c-tmw" hidden><select class="c-tm" aria-label="時間帯">${['昼', '夕方', '夜'].map((t, i) => `<option value="${i}">${t}</option>`).join('')}</select></div><div class="c-d" hidden aria-live="polite"></div>
 <p class="c-cr">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>・<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>のデータを加工</p>
 <div class="c-guide" hidden><h2>操作方法</h2>${steer}<button type="button" class="c-gclose">閉じる</button></div>
 <div class="c-panel c-find" hidden><form class="c-form" role="search"><label for="q-${id}">建物を検索</label><input class="c-q" id="q-${id}" type="search" placeholder="例：図書館" autocomplete="off">${x}</form><p class="c-none" hidden>その名前の建物は見つかりません。</p>
 ${Object.entries(m.zone).map(([z, t]) => `<section><h2>${esc(t)}</h2><ul>${m.buildings.filter(b => b.id[0] === z).map(b => `<li><button type="button" data-b="${esc(b.id)}" aria-pressed="false">${esc(b.name)}</button><p>${esc(b.text)}</p></li>`).join('')}</ul></section>`).join('')}</div>
 <div class="c-panel c-menu" hidden>${x}<h2>見る場所</h2><div class="c-views" role="group" aria-label="見る場所"></div><div class="c-acts"><button type="button" class="c-help">操作方法</button><button type="button" class="c-lb">建物名を隠す</button></div>
 <h2>このマップについて</h2><p>${NOTE}入試や見学の最新情報は、大学の公式サイトで確認してください。</p>
-<details><summary>細かい操作</summary><p>パソコンでは、ドラッグで地図をつかんで動かします。タッチパッドの2本指を上下に滑らせると拡大・縮小、左右に滑らせると画面の中央を軸に回ります。つまむ・広げるでも拡大・縮小できます。マウスでは、ホイールで拡大・縮小、右ボタンのドラッグで回転と傾きの変更ができます。</p><p>スマホでは、1本指で見回します。2本指を広げる・つまむで拡大・縮小、そろえて横に動かすか、ひねると、画面の中央を軸に回ります。</p><p>「移動」の丸は、倒した方へ進みます。「向き」の丸（パソコンのみ）は、その場で見る向きと傾きを変えます。上昇と下降は、ボタンを押している間だけ動きます。</p><p>建物か建物の名前を押すと、近くへ移動して紹介が出ます。建物名を隠している間は、建物を押しても動きません。</p></details>
+<details><summary>細かい操作</summary><p>パソコンでは、ドラッグで地図をつかんで動かします。タッチパッドでは、2本指をつまむ・広げると拡大・縮小します。2本指をそろえて滑らせると、画面の中央を中心に、上下左右へ回り込みます。マウスでは、ホイールで拡大・縮小、右ボタンのドラッグで回り込みます。</p><p>スマホでは、1本指で地図をつかんで動かします。2本指を広げる・つまむで拡大・縮小、そろえて滑らせると画面の中央を中心に、上下左右へ回り込みます。ひねっても左右に回ります。</p><p>建物か建物の名前を押すと、近くへ移動して紹介が出ます。建物名を隠している間は、建物を押しても動きません。</p></details>
 <details><summary>実物との違い</summary>${m.note.map(t => `<p>${t}</p>`).join('')}</details><details><summary>出典</summary><p>${m.credit}</p></details>
 <details><summary>大学の情報</summary><p>${u.kind}大学、本部は${u.pref}。${u.grad ? '大学院のみの大学です。' : '学部と大学院があります。'}<br><a href="${esc(u.url)}">${esc(u.name)}の公式サイト</a></p></details>
 <p class="c-links"><a href="${L.list(up)}">大学一覧へ</a><a href="${L.about(up)}">このサイトについて</a></p></div></section>`; };
