@@ -45,7 +45,7 @@ let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 const KIT={get T(){return T},get J(){return J},get INFO(){return INFO},get mat(){return mat},get col(){return col},get sk(){return sk},get tl(){return tl},get SK(){return SK},get C0(){return C0},get G(){return G},get GM(){return GM},get rcm(){return rcm},get PAT(){return PAT},get TINT(){return TINT},get PICK(){return PICK},get BX(){return BX},get DRUM(){return DRUM},get HALF(){return HALF},get Bld(){return Bld},get inst(){return inst},get mesh(){return mesh},get slab(){return slab},get slabR(){return slabR},get flatR(){return flatR},get fuse(){return fuse},get shp(){return shp},get pts(){return pts},get edges(){return edges},get inR(){return inR},get inside(){return inside},get blocked(){return blocked},get at(){return at},get ep(){return ep},get fe(){return fe},get win(){return win},get fac(){return fac},get fan(){return fan},get rail(){return rail},get diag(){return diag},get entrance(){return entrance},get tube(){return tube},get libU(){return libU},get tray(){return tray},get steps(){return steps},get arcE(){return arcE},get gcyl(){return gcyl},get lerp(){return lerp},get rnd(){return rnd},get scene(){return scene},get X(){return X},get X_(){return X_},get HEDGE(){return HEDGE},get WL(){return WL},get sheet(){return sheet},get run(){return run},get beam(){return beam},get NL(){return NL},get grp(){return grp},get hy(){return hy},base:id=>J.b.find(b=>b.id==id).base,get reg(){return reg}};
 // ---- 材質: 位置から計算するざらつき・雨だれ・タイル目地など ----
 const NOISE=`
-float h21(vec2 p){p=floor(p+.5);p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float h21(vec2 p){p=floor(p+.5);p=fract(p*vec2(123.34,456.21));p+=dot(p,p+${/[?&]dbg.*cold/.test(location.search)?(45.32+Math.random()*1e-4).toFixed(9):'45.32'});return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}
 `;
@@ -502,8 +502,14 @@ cv.addEventListener('pointerup',e=>{const d=dn;lost(e);dn=null;if(!d||Math.hypot
 const stop=()=>{PT.clear();dn=null};addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>document.hidden&&stop());
 // 描く前に、シェーダーを裏でまとめて用意する。終わるまで描かないので、ページは固まらない
 R.debug.checkShaderErrors=false;
-const warm=async()=>{const gl=R.getContext(),x=gl.getExtension('KHR_parallel_shader_compile');cull(1);R.compile(scene,cam);if(!x)return;const P=R.info.programs.map(p=>p.program),n=P.length;
- for(let t=0;t<600;t++){const k=P.filter(p=>gl.getProgramParameter(p,x.COMPLETION_STATUS_KHR)).length;if(k==n)return;msg.textContent='画面を準備中 '+Math.round(k/n*100)+'%';await new Promise(r=>setTimeout(r,100))}};
+const warm=async()=>{const gl=R.getContext(),x=gl.getExtension('KHR_parallel_shader_compile'),nap=t=>new Promise(r=>setTimeout(r,t));cull(1);R.compile(scene,cam);
+ if(x){const P=R.info.programs.map(p=>p.program),n=P.length;for(let t=0;t<600;t++){const k=P.filter(p=>gl.getProgramParameter(p,x.COMPLETION_STATUS_KHR)).length;if(k==n)break;msg.textContent='画面を準備中 '+Math.round(k/n*90)+'%';await nap(100)}}
+ // 初めて描く物があると、そのコマだけ何秒も止まることがある。隠れている物も含めて、少しずつ1回描いておく
+ const L=[],S=[];scene.traverse(o=>{if(o!==scene&&!o.isLight&&!o.isCamera){S.push([o,o.visible,o.frustumCulled]);if(o.isMesh)L.push(o)}});pool.visible=true;
+ for(const[o]of S){o.frustumCulled=false;o.visible=!o.isMesh}for(const o of L)if(o.children.length)o.visible=true;
+ const w=box.clientWidth,h=box.clientHeight;R.setViewport(0,0,16,16);let t0=performance.now();
+ for(let i=0;i<L.length;i+=6){const B=L.slice(i,i+6);B.forEach(o=>o.visible=true);R.shadowMap.needsUpdate=true;R.render(scene,cam);B.forEach(o=>o.visible=o.children.length>0);if(performance.now()-t0>40){msg.textContent='画面を準備中 '+Math.round(90+i/L.length*10)+'%';await nap(0);t0=performance.now()}}
+ for(const[o,v,f]of S){o.visible=v;o.frustumCulled=f}pool.visible=tm>0;R.setViewport(0,0,w,h);shade(true)};
 let guide=()=>{};
 // メニューと検索。開くのはどちらか1つ。検索は、何も入れなければ区域ごとの一覧になる
 const PANEL=['menu','find'],open=k=>{for(const p of PANEL){const v=p==k;$(p).hidden=!v;$(p+'b').setAttribute('aria-expanded',v)}guide(false);if(k=='find'&&fine)$('q').focus();dirty=true},toggle=k=>open($(k).hidden?k:'');
