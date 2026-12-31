@@ -3,6 +3,7 @@ import {readFileSync as rd, writeFileSync, mkdirSync, rmSync, existsSync, copyFi
 import {buildSync} from 'esbuild';
 const P = process.argv.includes('--preview'), OUT = P ? 'preview' : 'docs', SITE = '大学3Dマップ';
 const BASE = 'https://chapa-ty.github.io/daigaku-3d-map/'; // 公開先のURL。変わったらここを直す
+const VERIFY = 'google7b6fb165868f1aba.html'; // Search Consoleの所有者確認。消すと確認が外れる
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSebcZFlAJdUtctJun-H3hl3iaQCZX7Fst9l7mJCFFIvORq60g/viewform';
 process.chdir(new URL('..', import.meta.url).pathname);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -90,6 +91,7 @@ ${rd('src/list.js', 'utf8')}</script><script src="viewer.js"></script></body></h
     mkdirSync(`${OUT}/${path}`, {recursive: true});
     writeFileSync(`${OUT}/${path}index.html`, head(id === 'home' ? SITE : `${title}｜${SITE}`, desc) + `<link rel="stylesheet" href="${up}style.css"></head><body>${top(up, id)}<main>${body}</main>${foot(up)}${m ? data(m, loadMap(m)) + `<script src="${up}viewer.js"></script>` : ''}${id === 'list' ? `<script src="${up}list.js"></script>` : ''}</body></html>`);
   }
+  writeFileSync(`${OUT}/${VERIFY}`, `google-site-verification: ${VERIFY}`);
   writeFileSync(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([, path]) => `<url><loc>${esc(BASE + path)}</loc></url>`).join('\n')}\n</urlset>\n`);
   for (const id of ['mihon', ...live.map(u => u.id)]) { mkdirSync(`${OUT}/maps/${id}`, {recursive: true}); copyFileSync(`data/maps/${id}/model.glb`, `${OUT}/maps/${id}/model.glb`); }
 }
