@@ -1,0 +1,82 @@
+// サイトを docs/ に書き出す。--preview を付けると、全ページを1枚にまとめた確認用を preview/ に書き出す。
+import {readFileSync as rd, writeFileSync, mkdirSync, rmSync, existsSync, copyFileSync} from 'node:fs';
+import {buildSync} from 'esbuild';
+const P = process.argv.includes('--preview'), OUT = P ? 'preview' : 'docs', SITE = '大学3Dマップ';
+process.chdir(new URL('..', import.meta.url).pathname);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
+
+const AREAS = {'北海道・東北':'北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県','関東':'茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県','中部':'新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県','近畿':'三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県','中国・四国':'鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県','九州・沖縄':'福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'};
+const KINDS = ['国立', '公立', '私立'];
+const loadMap = id => { const d = `data/maps/${id}`; return existsSync(`${d}/map.json`) && existsSync(`${d}/model.glb`) ? JSON.parse(rd(`${d}/map.json`, 'utf8')) : null; };
+// 列: ID / 大学名 / 都道府県 / 公式サイト / grad=大学院だけの大学 / 公立・私立（空欄は国立）
+const unis = rd('data/universities.tsv', 'utf8').trim().split('\n').map(l => {
+  const [id, name, pref, url, grad, kind] = l.split('\t');
+  const area = Object.keys(AREAS).find(a => AREAS[a].split(' ').includes(pref));
+  if (!area || !/^https?:\/\//.test(url)) throw new Error('データを確認してください: ' + l);
+  return {id, name, pref, area, url, grad: grad === 'grad', kind: kind || '国立', map: loadMap(id)};
+});
+if (new Set(unis.map(u => u.id)).size !== unis.length) throw new Error('IDが重複しています');
+const live = unis.filter(u => u.map);
+
+const viewer = (id, up) => `<div class="viewer" data-map="${id}" data-model="${up}maps/${id}/model.glb"><p class="load">3Dマップを読み込み中</p><span class="tip" hidden></span>
+<div class="zoom"><button type="button" data-zoom="-" aria-label="縮小">−</button><button type="button" data-zoom="0">全体</button><button type="button" data-zoom="+" aria-label="拡大">＋</button></div></div>`;
+const data = (id, m) => `<script type="application/json" id="map-${id}">${json(m)}</script>`;
+const tour = (id, m, up) => `<section class="tour" data-tour>${viewer(id, up)}<div class="side"><div class="seg" role="group" aria-label="見る人で建物を絞る">${[['', 'すべて'], ['学部', '学部'], ['大学院', '大学院']].map(([v, t]) => `<button type="button" data-use="${v}" aria-pressed="${!v}">${t}</button>`).join('')}</div>
+<ul>${m.buildings.map(b => `<li><button type="button" data-b="${esc(b.id)}" aria-expanded="false">${esc(b.name)}<small>${esc((b.for || []).join('・'))}</small></button><p>${esc(b.text)}</p></li>`).join('')}</ul>
+<p class="note">ドラッグで回転、右下のボタンか2本指で拡大します。${esc(m.credit || '')}</p></div></section>`;
+const plinth = `<svg viewBox="0 0 480 270" role="img" aria-label="まだ何も載っていない模型の台"><path d="M240 50 450 145 240 240 30 145z" fill="#fff"/><path d="M30 145v16l210 95v-16z" fill="#c4d3da"/><path d="M450 145v16L240 256v-16z" fill="#a3b8c2"/><g fill="none" stroke="#13242e" stroke-width="2" stroke-dasharray="7 6"><path d="m235 88 70 32-54 24-70-32zM140 128l58 26-44 20-58-26zM318 134l50 23-66 30-50-23z"/></g></svg>`;
+
+const L = {home: up => P ? '#home' : up || './', list: up => P ? '#list' : `${up}list/`, about: up => P ? '#about' : `${up}about/`, sample: up => P ? '#sample' : `${up}sample/`, uni: (id, up) => P ? `#u-${id}` : `${up}u/${id}/`};
+const count = k => unis.filter(u => u.kind === k);
+
+const home = up => `<section class="hero foam"><div><h1>大学のキャンパスを、3Dの模型で見る</h1><p>大学や大学院への進学を考えている人のための、全国の大学の3Dマップ展示サイトです。行く前に、建物の場所と広さがわかります。</p><div class="btns"><a class="btn" href="${L.list(up)}">大学を探す</a><a class="btn alt" href="${L.sample(up)}">見本で操作を試す</a></div><p class="note">表示中の模型は架空のキャンパスです。</p></div>${viewer('mihon', up)}</section>
+<section class="band"><div class="in"><h2>学部・大学院別の建物案内</h2><div class="two">
+<div><h3>大学をめざす人</h3><p>毎日通うことになる場所を、入学前に確かめられます。</p><ul><li>授業を受ける講義棟と、学部ごとの校舎</li><li>図書館、食堂など、ふだん使う建物</li><li>オープンキャンパスの前に、門からの道順</li></ul></div>
+<div><h3>大学院をめざす人</h3><p>研究室のある建物と、その周りを確かめられます。</p><ul><li>研究科ごとの建物と研究棟</li><li>研究室訪問で向かう建物の場所</li><li>大学院だけの大学も、一覧から絞り込み</li></ul></div></div></div></section>
+<section class="band pale"><div class="in"><h2 style="margin-bottom:12px">${live.length ? `${live.length}校の3Dマップを公開中` : '3Dマップの公開状況'}</h2>${live.length ? `<p>${live.map(u => `<a href="${L.uni(u.id, up)}">${esc(u.name)}</a>`).join('、')}</p>` : '<p>最初のマップを準備しています。国立大学から始めて、公立大学、私立大学の順に増やします。</p>'}
+<ul class="plan">${KINDS.map((k, i) => { const c = count(k); return `<li><h3>${k}大学</h3><b>${c.length ? `${c.filter(u => u.map).length} / ${c.length}校` : 'これから'}</b>${c.length ? '公開した数と対象の数' : i === 1 ? '国立大学のあとに追加' : '知名度の高い大学から追加'}</li>`; }).join('')}</ul></div></section>`;
+
+const list = up => `<section class="band"><div class="in"><h1>大学一覧</h1><div id="finder"><div><label for="q">大学名・都道府県</label><input id="q" type="search" placeholder="例：京都" autocomplete="off"></div><div><label for="area">地域</label><select id="area"><option value="">すべて</option>${Object.keys(AREAS).map(a => `<option>${a}</option>`).join('')}</select></div>
+<div><span class="lab">設置者</span><div class="seg" role="group" aria-label="設置者">${['', ...KINDS].map(k => `<button type="button" data-kind="${k}" aria-pressed="${!k}">${k || 'すべて'}</button>`).join('')}</div></div>
+<div><span class="lab">進学先</span><div class="seg" role="group" aria-label="進学先">${[['', 'すべて'], ['u', '学部がある大学'], ['g', '大学院だけの大学']].map(([v, t]) => `<button type="button" data-step="${v}" aria-pressed="${!v}">${t}</button>`).join('')}</div></div></div>
+<p id="hits" aria-live="polite">${unis.length}校</p><p id="none" hidden></p>
+${Object.keys(AREAS).map(a => `<div class="area" data-a="${a}"><h2>${a}</h2><ul>${unis.filter(u => u.area === a).sort((x, y) => KINDS.indexOf(x.kind) - KINDS.indexOf(y.kind)).map(u => `<li data-t="${esc(u.name + ' ' + u.pref)}" data-k="${u.kind}" data-s="${u.grad ? 'g' : 'u'}"><a href="${L.uni(u.id, up)}">${esc(u.name)}<small>${u.kind}・${u.pref}・<span${u.map ? ' class="open"' : ''}>${u.map ? '公開中' : '準備中'}</span></small></a></li>`).join('')}</ul></div>`).join('')}</div></section>`;
+
+const uni = (u, up) => `<section class="band" style="padding-bottom:36px"><div class="in"><p class="crumb"><a href="${L.list(up)}">大学一覧</a> ＞ ${u.area}</p><h1>${esc(u.name)}</h1></div></section>
+${u.map ? tour(u.id, u.map, up) : `<section class="band foam"><div class="in empty"><div class="stack"><h2>3Dマップ準備中</h2><p>${u.grad ? '公開すると、研究科の建物や研究室のある棟を3Dで見られるようになります。' : '公開すると、学部の校舎と大学院の研究棟を3Dで見られるようになります。'}</p><a class="btn" href="${L.sample(up)}">見本で操作を試す</a></div>${plinth}</div></section>`}
+<section class="band"><div class="in"><dl class="facts"><dt>設置者</dt><dd>${u.kind}</dd><dt>本部</dt><dd>${u.pref}</dd><dt>進学先</dt><dd>${u.grad ? '大学院のみ（学部はありません）' : '学部・大学院'}</dd><dt>公式サイト</dt><dd><a href="${esc(u.url)}">${esc(u.url)}</a></dd></dl><p class="note" style="margin-top:20px">入試や見学の最新情報は、大学の公式サイトで確認してください。</p></div></section>`;
+
+const M = loadMap('mihon');
+const sample = up => `<section class="band" style="padding-bottom:32px"><div class="in stack"><h1>見本のキャンパス</h1><p>建物を押すと名前と説明が出ます。「学部」「大学院」を選ぶと、関係する建物に色がつきます。</p></div></section>${tour('mihon', M, up)}`;
+const about = () => `<section class="band"><div class="in stack"><h1>このサイトについて</h1><p>${SITE}は、全国の大学のキャンパスを3Dマップにして展示するサイトです。大学や大学院への進学を考えている人が、キャンパスの様子を知る手がかりになることをめざしています。</p>
+<h2 style="padding-top:28px">公開の順番</h2><p>国立大学、公立大学、知名度の高い私立大学の順に、できたものから公開します。</p>
+<h2 style="padding-top:28px">大学公式サイトとの関係</h2><p>大学の公式サイトではありません。各大学とは関係のない個人が作っています。建物の形や位置は実際と違うことがあります。入試、見学、構内への立ち入りについては、各大学の案内を確認してください。</p>
+<h2 style="padding-top:28px">データの出典</h2><p>国立大学の一覧と公式サイトのリンクは、<a href="https://www.mext.go.jp/b_menu/link/daigaku1.htm">文部科学省の国立大学リンク集</a>をもとにしています。3Dマップの出典は、それぞれのマップの近くに書きます。</p></div></section>`;
+
+const FONT = 'https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap';
+const css = rd('src/style.css', 'utf8'), DESC = '大学や大学院への進学を考えている人のための、全国の大学の3Dマップ展示サイト。';
+const head = (t, up, extra = '') => `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${esc(t)}</title>${extra}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${DESC}"><link rel="stylesheet" href="${FONT}">`;
+const top = (up, cur) => `<header><a class="logo" href="${L.home(up)}">${SITE}</a><nav>${[['list', '大学一覧'], ['sample', '見本'], ['about', 'このサイトについて']].map(([k, t]) => `<a href="${L[k](up)}"${cur === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>`;
+const foot = up => `<footer><div class="in"><p>${SITE}<br>各大学の公式サイトではありません。</p><div><a href="${L.list(up)}">大学一覧</a><a href="${L.about(up)}">このサイトについて</a></div></div></footer>`;
+
+rmSync(OUT, {recursive: true, force: true}); mkdirSync(OUT);
+const js = (f, o) => buildSync({entryPoints: [f], bundle: true, minify: true, format: 'iife', charset: 'utf8', outfile: `${OUT}/${o}`, legalComments: 'eof'});
+js('src/viewer.js', 'viewer.js');
+const pages = [['home', '', SITE, home], ['list', 'list/', '大学一覧', list], ['sample', 'sample/', '見本のキャンパス', sample], ['about', 'about/', 'このサイトについて', about], ...unis.map(u => [`u-${u.id}`, `u/${u.id}/`, u.name, up => uni(u, up)])];
+if (P) {
+  const maps = [['mihon', M], ...live.map(u => [u.id, u.map])];
+  writeFileSync(`${OUT}/index.html`, head(SITE, '', `<meta name="claude:search" content="大学と大学院への進学を考える人に向けた、大学キャンパスの3Dマップ展示サイトの試作。架空のキャンパス模型を回転・拡大でき、国立大学85校の一覧を検索と絞り込みで探せる。白と水色の、建築模型のような見た目。キャンパスマップ、大学案内サイト。">`) + `<style>${css}</style></head><body>${top('')}<main>${pages.map(([id, , , f]) => `<div class="view" data-view="${id}" hidden>${f('')}</div>`).join('\n')}</main>${foot('')}
+${maps.map(([id, m]) => data(id, m) + `<script type="text/plain" id="glb-${id}">${rd(`data/maps/${id}/model.glb`).toString('base64')}</script>`).join('')}
+<script>{const show=()=>{const h=location.hash.slice(1),vs=[...document.querySelectorAll('.view')],v=vs.find(x=>x.dataset.view===h)||vs[0];vs.forEach(x=>x.hidden=x!==v);document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+v.dataset.view));scrollTo(0,0)};addEventListener('hashchange',show);show()}
+${rd('src/list.js', 'utf8')}</script><script src="viewer.js"></script></body></html>`);
+} else {
+  writeFileSync(`${OUT}/style.css`, css); copyFileSync('src/list.js', `${OUT}/list.js`); writeFileSync(`${OUT}/.nojekyll`, '');
+  for (const [id, path, title, f] of pages) {
+    const up = '../'.repeat(path.split('/').length - 1), body = f(up), m = body.match(/data-map="([^"]+)"/)?.[1];
+    mkdirSync(`${OUT}/${path}`, {recursive: true});
+    writeFileSync(`${OUT}/${path}index.html`, head(id === 'home' ? SITE : `${title}｜${SITE}`, up) + `<link rel="stylesheet" href="${up}style.css"></head><body>${top(up, id)}<main>${body}</main>${foot(up)}${m ? data(m, loadMap(m)) + `<script src="${up}viewer.js"></script>` : ''}${id === 'list' ? `<script src="${up}list.js"></script>` : ''}</body></html>`);
+  }
+  for (const id of ['mihon', ...live.map(u => u.id)]) { mkdirSync(`${OUT}/maps/${id}`, {recursive: true}); copyFileSync(`data/maps/${id}/model.glb`, `${OUT}/maps/${id}/model.glb`); }
+}
+console.log(`${OUT}: ${pages.length}ページ、公開中 ${live.length}校 / ${unis.length}校`);
