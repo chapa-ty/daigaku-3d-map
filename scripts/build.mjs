@@ -90,7 +90,18 @@ const top = (up, cur) => `<header><a class="logo" href="${L.home(up)}">${SITE}</
 const foot = up => `<footer><div class="in"><p>${SITE}<br>各大学の公式サイトではありません。</p><div><a href="${L.list(up)}">大学一覧</a><a href="${L.about(up)}">このサイトについて</a><a href="${FORM}">お問い合わせ</a></div></div></footer>`;
 
 rmSync(OUT, {recursive: true, force: true}); mkdirSync(OUT);
-const js = (f, o) => buildSync({entryPoints: [f], bundle: true, minify: true, format: 'iife', charset: 'utf8', outfile: `${OUT}/${o}`, legalComments: 'eof'});
+// three 0.128 は、シェーダーを1つ作るたびに終わるまで待つ。Windowsでは初回に画面が何十秒も固まるので、
+// 待つのを最初に描くときまで遅らせる(新しい版の three と同じやり方)。campus.js の warm() と組で使う
+const THREE = 'node_modules/.three128-lazy.mjs';
+{
+  let t = rd('node_modules/three128/build/three.module.js', 'utf8');
+  const swap = (a, b) => { if (t.split(a).length !== 2) throw new Error('three128 の書き換え箇所が見つかりません: ' + a); t = t.replace(a, () => b); };
+  swap('const progUniforms = program.getUniforms();\n\t\tconst uniformsList = WebGLUniforms.seqWithValue( progUniforms.seq, uniforms );', '');
+  swap('materialProperties.uniformsList = uniformsList;', 'materialProperties.uniformsList = null;');
+  t = t.replaceAll('materialProperties.uniformsList, ', '( materialProperties.uniformsList || ( materialProperties.uniformsList = WebGLUniforms.seqWithValue( materialProperties.currentProgram.getUniforms().seq, materialProperties.uniforms ) ) ), ');
+  writeFileSync(THREE, t);
+}
+const js = (f, o) => buildSync({entryPoints: [f], bundle: true, minify: true, format: 'iife', charset: 'utf8', alias: {three128: './' + THREE}, outfile: `${OUT}/${o}`, legalComments: 'eof'});
 js('src/viewer.js', 'viewer.js');
 if (live.some(u => isCampus(u.id))) js('src/campus.js', 'campus.js');
 for (const id of [...(P ? [] : ['mihon']), ...live.map(u => u.id)]) {

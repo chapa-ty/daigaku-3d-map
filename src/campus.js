@@ -39,9 +39,9 @@ stone:`vec2 b=q/vec2(.78,.40);b.x+=.37*mod(floor(b.y),2.)+.2*h21(vec2(floor(b.y)
 siding:`float r=abs(fract(q.y/.45)-.5),w=max(fwidth(q.y)/.45,.02);c*=.95+.1*fbm(q*.3);if(vert)c*=1.-.28*smoothstep(.5-w*1.6,.5-w*.4,r);`,
 wood:`float r=fract(q.x/.12);c*=.85+.3*h21(vec2(floor(q.x/.12),1.));c*=.9+.2*fbm(vec2(q.x*8.,q.y*.6));`};
 const mat=(c,o={})=>{const {p,amt=1,env,...k}=o,m=new T.MeshStandardMaterial({color:col(c),roughness:.86,metalness:0,envMapIntensity:env==null?.55:env,...k});
- if(p){m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vWP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 wp4=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp4=instanceMatrix*wp4;\n#endif\nvWP=(modelMatrix*wp4).xyz;');
-  s.fragmentShader='varying vec3 vWP;\n'+NOISE+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-{vec3 N0=normalize(cross(dFdx(vWP),dFdy(vWP)));bool vert=abs(N0.y)<.6;vec2 tn=normalize(vec2(-N0.z,N0.x)+1e-5);vec2 q=vert?vec2(dot(vWP.xz,tn),vWP.y):vWP.xz;float amt=${amt.toFixed(3)};vec3 c=diffuseColor.rgb;${PAT[p]}diffuseColor.rgb=c;}`)};m.customProgramCacheKey=()=>p+amt}return m};
+ if(p){m.onBeforeCompile=s=>{s.uniforms.uAmt={value:amt};s.vertexShader='varying vec3 vWP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 wp4=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp4=instanceMatrix*wp4;\n#endif\nvWP=(modelMatrix*wp4).xyz;');
+  s.fragmentShader='uniform float uAmt;varying vec3 vWP;\n'+NOISE+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+{vec3 N0=normalize(cross(dFdx(vWP),dFdy(vWP)));bool vert=abs(N0.y)<.6;vec2 tn=normalize(vec2(-N0.z,N0.x)+1e-5);vec2 q=vert?vec2(dot(vWP.xz,tn),vWP.y):vWP.xz;float amt=uAmt;vec3 c=diffuseColor.rgb;${PAT[p]}diffuseColor.rgb=c;}`)};m.customProgramCacheKey=()=>p}return m};
 // 窓ガラス: 1枚ごとに色と、夜に点くかどうかを持つ
 const NIGHT={value:0};const glassMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.09,metalness:.35,envMapIntensity:1.35});
 glassMat.onBeforeCompile=s=>{s.uniforms.uNight=NIGHT;s.vertexShader='attribute float aLit;varying float vLit;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLit=aLit;');s.fragmentShader='uniform float uNight;varying float vLit;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=uNight*step(.52,vLit)*mix(vec3(1.,.72,.38),vec3(.8,.92,1.),step(.8,vLit))*(.35+1.1*fract(vLit*37.));')};
@@ -436,12 +436,16 @@ addEventListener('keyup',e=>KEY.delete(e.code));const stop=()=>{KEY.clear();lift
 {const s=$('stick');let id=null;const mv=e=>{if(e.pointerId!==id)return;const r=s.getBoundingClientRect(),m=r.width/2-18;let x=(e.clientX-r.left-r.width/2)/m,y=(e.clientY-r.top-r.height/2)/m;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}st[0]=Math.abs(l)<.12?0:x;st[1]=Math.abs(l)<.12?0:-y;$('knob').style.transform=`translate(${x*m}px,${y*m}px)`},end=e=>{if(e.pointerId!==id)return;id=null;st[0]=st[1]=0;$('knob').style.transform=''};
  s.addEventListener('pointerdown',e=>{id=e.pointerId;try{s.setPointerCapture(id)}catch(_){}fly=null;mv(e)});s.addEventListener('pointermove',mv);['pointerup','pointercancel','lostpointercapture'].forEach(n=>s.addEventListener(n,end));
  [['up',1],['down',-1]].forEach(([i,v])=>{const b=$(i);b.addEventListener('pointerdown',e=>{try{b.setPointerCapture(e.pointerId)}catch(_){}fly=null;lift=v});['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>lift=0));b.addEventListener('keydown',e=>{if(e.code=='Space'||e.code=='Enter'){e.preventDefault();fly=null;lift=v}});['keyup','blur'].forEach(n=>b.addEventListener(n,()=>lift=0));b.addEventListener('contextmenu',e=>e.preventDefault())});s.addEventListener('contextmenu',e=>e.preventDefault())}
+// 描く前に、シェーダーを裏でまとめて用意する。終わるまで描かないので、ページは固まらない
+R.debug.checkShaderErrors=false;
+const warm=async()=>{const gl=R.getContext(),x=gl.getExtension('KHR_parallel_shader_compile');cull(1);R.compile(scene,cam);if(!x)return;const P=R.info.programs.map(p=>p.program),n=P.length;
+ for(let t=0;t<600;t++){const k=P.filter(p=>gl.getProgramParameter(p,x.COMPLETION_STATUS_KHR)).length;if(k==n)return;msg.textContent='画面を準備中 '+Math.round(k/n*100)+'%';await new Promise(r=>setTimeout(r,100))}};
 // 建物の一覧と、広い表示への切り替え
 EL.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;if(!names)$('lb').click();if(innerWidth<=860)EL.scrollIntoView({behavior:calm.matches?'auto':'smooth'});choose(b.dataset.b)});
 const wide=v=>{EL.classList.toggle('full',v);document.documentElement.style.overflow=v?'hidden':'';$('full').textContent=v?'元の大きさ':'広げる';size();cv.focus({preventScroll:true})};
 $('full').onclick=()=>wide(!EL.classList.contains('full'));addEventListener('keydown',e=>{if(e.key=='Escape'&&EL.classList.contains('full'))wide(false)});addEventListener('hashchange',()=>EL.classList.contains('full')&&wide(false));
 $('tm').onclick=()=>setTime((tm+1)%3);$('lb').onclick=()=>{names=!names;$('lb').textContent=names?'名前を隠す':'名前を出す';pick(null)};pick(null);
-box.prepend(cv);size();view('all',1);tick(0);setTime(0);['tm','lb','full','stick','up','down'].forEach(i=>$(i).hidden=false);msg.remove();new ResizeObserver(size).observe(box);
+box.prepend(cv);size();view('all',1);tick(0);setTime(0);await warm();['tm','lb','full','stick','up','down'].forEach(i=>$(i).hidden=false);msg.remove();new ResizeObserver(size).observe(box);
 const V=new T.Vector3();
 // 名前: 遠い時は区域の名前だけ、近づくと手前の建物の名前を数個だけ出す。建物に隠れたものは出さない
 const AREA=INFO.area.map(a=>{const e=document.createElement('span');e.className='a';e.textContent=a[0];$('labs').append(e);return{el:e,at:[a[1],a[2],a[3]],near:a[4]}});
