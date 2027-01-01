@@ -225,8 +225,8 @@ goal(-113,-211.5,7.3,0);goal(-73.5,-106.5,7.3,Math.PI);
   [[-185.3,-174.5,99,104.1,.85],[-182.3,-171.4,104.1,108.9,.5]].forEach(([a,b,c,d,h])=>{const R=(k)=>[[a+k,c+k],[b-k,c+k],[b-k,d-k],[a+k,d-k]];slabR([R(0),R(.42).reverse()],h,0,C0.curb,scene);const w=mesh(new T.PlaneGeometry(b-a-.8,d-c-.8).rotateX(-Math.PI/2),C0.pool,scene,false);w.position.set((a+b)/2,h-.16,(c+d)/2)});
   const st=['stone','gran','red2','stone','curb'];for(let i=0;i<15;i++){const u=i%5,v=Math.floor(i/5);X.box(st[(i*2+v)%5],-180.6+u*1.05,.62-v*.14+(u==2?.22:0),103.1+v*.95,1.0,1.1-v*.25+(u==2?.3:0),.9,(i*7%5-2)*.05)}
   [-.9,0,.9].forEach(o=>X.cyl('steel',-178.5+o,1.5,102.4,.05,.5))
-  // 噴水のわきの灰皿(置き場所は推定): ステンレスの筒に、黒い受け皿
-  {const x=-187.1,z=105.2;X.cyl('dark',x,.1,z,.2,.06);X.cyl('steel',x,.46,z,.15,.68);X.cyl('steel',x,.82,z,.2,.05);X.cyl('dark',x,.85,z,.165,.02)}}
+  // 噴水と管理棟の間の灰皿(場所は本人の話による。細かい位置と形は推定): ステンレスの筒に、黒い受け皿
+  {const x=-177.3,z=110.7;X.cyl('dark',x,.1,z,.2,.06);X.cyl('steel',x,.46,z,.15,.68);X.cyl('steel',x,.82,z,.2,.05);X.cyl('dark',x,.85,z,.165,.02)}}
  // ---- 川: 土手の斜面と水面。土地の高さは別に計算してあるので、地面の高さはかぶせない
  if(J.bankA){const g=new T.Group(),G=new T.BufferGeometry();scene.add(g);G.setAttribute('position',new T.Float32BufferAttribute(J.bankA[0],3));G.setIndex(J.bankA[1]);{const n=J.bankA[0].map((_,i)=>i%3==1?1:0);G.setAttribute('normal',new T.Float32BufferAttribute(n,3))}GM.bank.side=2;mesh(G,GM.bank,g,false);flatR(J.waterA,GM.wat,-2.95,g)}
  // ---- 総合教育研究棟と機械系実験研究棟の間: 屋根付きの通路と、石の台のある庭 ----
@@ -238,6 +238,8 @@ goal(-113,-211.5,7.3,0);goal(-73.5,-106.5,7.3,Math.PI);
   [[-245.2,70],[-241.7,68],[-253.6,78.6],[-252.8,79.8],[-269,81.5]].forEach(([x,z],i)=>HEDGE.push([x,z,1.1,1.3,4,0,i]))}
  // 弓道場の芝と、両わきのネット
  flatR([[[.7,-329.4,27,-329.4,27,-318,.7,-318]]],GM.gr||C0.hedge,.06);[-329.7,-317.5].forEach(z=>{const a=[.5,z],b=[26.6,z];sheet('net',a,b,.1,3.4);run(a,b,5.2,(x,z)=>X.cyl('green',x,1.75,z,.05,3.5));beam('green',a,b,3.4,.05,.05)});
+ // 中央図書館と人文学部の間: 道と駐輪場を分ける斜めの白線
+ X.box('line',-26.2,.075,-133.9,.15,.012,19.4,Math.atan2(13.6,-13.2));
  // 人文学部の玄関前のれんが敷き
  flatR([[[8,-104,19.6,-104,19.6,-111.6,17,-113.2,10.2,-113.2,10.2,-107.2,8,-107.2]]],mat(0xa8705f,{p:'paver'}),.062)}
 },
