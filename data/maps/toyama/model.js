@@ -10,7 +10,7 @@ ent:{a2:{st:2,ct:.4},a3:{st:2,ct:.4},b3:{w:4.6,st:4,cd:2.8,ct:.6,ck:'band',sq:.5
  e4:{w:5,st:5,cd:5.2,ct:1.1,ck:'silv',sq:1.1,ramp:1,fr:'frame'},e5:{st:1},e6:{w:4.6,st:4,cd:3,ct:.7,ck:'dark',pk:'gran',sq:.7,ramp:-1,rk:'wtile',fr:'bronze'},e8:{st:1},e9:{st:1,ct:.4,ck:'white'},f2:{st:1},f3:{st:3,cd:3,ct:.5,sq:.5,ramp:1},
  g5:{st:2},g6:{w:4.4,st:2,cd:2.8,ct:.6,ck:'band',sq:.6},g9:{st:2},g10:{st:2},g11:{w:5.6,st:5,cd:3.4,ct:.6,ck:'band',pk:'tanS',sq:.7,ramp:-1,rk:'wtile',fr:'frame'},g14:{w:6,st:3,cd:4.6,ct:1.3,ck:'brn',pk:'gran',sq:1,ramp:1,rk:'wtile',fr:'frame'},g15:{w:5,st:3,cd:3,ct:.8,ck:'brn',pk:'tanS',sq:.8,fr:'bronze'},g18:{w:5.6,st:1,cd:4,ct:.9,ck:'white',sq:.3,fr:'frameD'}},
 // 写真で窓の無い面。無地にして、ex で部品を付ける
-cus:{d5:(e,q,at)=>{const m=at(e,e.L/2,0);return m[0]>273.5&&m[1]<-166&&e.L<7},e2:(e,q)=>q.f==4&&q.h>15&&(e.nx<-.9&&e.L>15||e.nz<-.9&&e.L<7),e3:(e,q)=>q.f==7&&e.nx>.9&&e.L>8,e6:(e,q)=>q.h>17&&q.h<18&&e.nx>.9,f1:(e,q)=>q.f==7&&e.nx>.9||q.f==4&&e.nx>.9},
+cus:{d5:(e,q,at)=>{const m=at(e,e.L/2,0);return m[0]>273.5&&m[1]<-166&&e.L<7},e2:(e,q)=>q.f==4&&q.h>15&&(e.nx<-.9&&e.L>15||e.nz<-.9&&e.L<7),e3:(e,q)=>q.f==7&&e.nx>.9&&e.L>8,e6:(e,q)=>q.h>17&&q.h<18&&e.nx>.9,f1:(e,q,at)=>q.f==7&&e.nx>.9||q.f==4&&e.nx>.9&&at(e,e.L/2,0)[1]>-126},
 // 駐輪場の自転車の列
 racks:{rows:5,cols:40,at:(r,i,v)=>[-195.2+i*.54,44+r*7.4+v]},
 // 五福だけの外装
@@ -23,7 +23,24 @@ Object.assign(SK,{a1:sk(0xdddbd3,0xd2d0c8,{wall:mat(0xdddbd3,{p:'tileG'}),fr:'fr
 // 棟ごとの手作り部分
 ex(K){
   const {T,mat,SK,C0,rcm,PICK,mesh,slab,slabR,edges,at,ep,fe,win,rail,entrance,tube,libU,tray,steps,arcE,gcyl}=K;
+  // ガラス戸の出入口。庇のない通り抜けの壁に付ける(o: 壁からの出、y: 床の高さ)
+  const door=(B,e,d,w=2.4,y=0,o=0)=>{B.e('frameD',e,d-w/2-.1,d+w/2+.1,y,y+2.5,o,o+.06);for(let i=0;i<2;i++){const p=at(e,d+(i-.5)*w/2,o+.08);B.glass(p[0],y+1.15,p[1],w/2-.1,2.1,.04,e.ry,'#5d7276')}B.e('frame',e,d-.05,d+.05,y,y+2.3,o+.06,o+.14);B.e('frame',e,d-w/2,d+w/2,y+2.22,y+2.3,o+.06,o+.14);[-.13,.13].forEach(t=>B.e('metal',e,d+t-.02,d+t+.02,y+.8,y+1.4,o+.13,o+.18))};
+  // 屋根の下を通り抜けられる所: 一段高い床、柱、段差をなくす坂
+  const pass=(B,x0,x1,z0,z1,zr)=>{B.box('step',(x0+x1)/2,.08,(z0+z1)/2,x1-x0,.16,z1-z0);B.box('tact',(x0+x1)/2,.17,(z0+z1)/2,x1-x0-1,.015,.3);const n=Math.max(2,Math.round((z1-z0)/5));for(let i=0;i<=n;i++)[x0+.35,x1-.35].forEach(x=>B.box('wall',x,1.85,z0+.35+(z1-z0-.7)*i/n,.6,3.7,.6));B.box('step',x1+.85,.05,zr,1.75,.1,1.5,0,0);for(let x=x0+2.5;x<x1;x+=4)B.box('lampG',x,3.64,(z0+z1)/2,1.2,.06,.2)};
   return {
+ // 弓道場: 的の側が開いた射場、芝、的場
+ ck:(g,B)=>{const x0=27.3,x1=35.7,z0=-329.4,z1=-318,zc=(z0+z1)/2,L=z1-z0,red=mat(0x8a5346,{p:'seam',roughness:.55}),own=o=>{o.bid='ck';PICK.push(o);return o},box=(a,b,c,d)=>[[a,c],[b,c],[b,d],[a,d]];
+  const roof=(a,b,y,rise,zl,m)=>{const G=new T.ExtrudeGeometry(new T.Shape([[a,0],[b,0],[b,.18],[(a+b)/2,rise+.18],[a,.18]].map(p=>new T.Vector2(...p))),{depth:zl,bevelEnabled:false});const o=own(mesh(G,m,g));o.position.set(0,y,zc-zl/2);return o};
+  own(slab(box(x0-.3,x1,z0,z1),.45,0,C0.wood||C0.gran,g));[[x0+1.4,x1,z0,z0+.2],[x0+1.4,x1,z1-.2,z1],[x1-.2,x1,z0,z1]].forEach(a=>own(slab(box(...a),2.95,.3,SK.crm.wall,g)));roof(x0-1.5,x1+.7,3.2,1.5,L+1.4,red);
+  for(let i=0;i<=3;i++){const z=z0+.15+(L-.3)*i/3;B.box('brn',x0+.1,1.75,z,.2,2.9,.2)}B.box('brn',x0+.1,3.12,zc,.22,.28,L);B.box('dark',x0+1.6,1.8,z0+.24,.1,1.8,.05);
+  {const e=ep([x1,z0],[x1,z1]);/* 入口は西門の道の側 */const E=e.nx>0?e:ep([x1,z1],[x1,z0]);door(B,E,L-3.2,1.8,.3,0);B.e('step',E,L-4.6,L-1.8,0,.28,0,1.3);win(B,'old',E,2,5.4,1.5,2.5,3,0,.04)}
+  // 的場: 盛り砂と的、片流れの屋根
+  own(slab(box(-1.7,-1.5,z0+.6,z1-.6),2.5,0,SK.crm.wall,g));B.box('tanS',-.9,.45,zc,1.1,.9,L-1.6,0,0);{const o=own(mesh(new T.BoxGeometry(3,.14,L-.4),red,g));o.position.set(-.7,2.62,zc);o.rotation.z=.12}
+  for(let i=0;i<4;i++)B.box('brn',.55,1.35,z0+1+(L-2)*i/3,.14,2.7,.14);for(let i=0;i<5;i++){const z=zc+(i-2)*1.8;B.cyl('white',-.32,.55,z,.19,.05,Math.PI/2,Math.PI/2);B.cyl('dark',-.3,.55,z,.11,.06,Math.PI/2,Math.PI/2);B.cyl('white',-.29,.55,z,.05,.07,Math.PI/2,Math.PI/2)}},
+ // 共通講義棟: 両わきの通り抜けに出入口がある(大学の配置図どおり)
+ g6:(g,B)=>{const n=ep([-190.2,207.75],[-203.2,207.75]),s=ep([-202.6,238],[-189.6,238]);pass(B,-203.1,-190,195.5,207.7,197.2);pass(B,-202.5,-189.5,238.05,251.9,250);
+  door(B,n,10,2.6,.16);door(B,n,3,2.6,.16);door(B,s,10.6,2.6,.16);door(B,ep([-203.2,195.4],[-190.2,195.4]),10,2.4,.16);door(B,ep([-189.6,252],[-202.5,252]),2.4,2.4,.16);
+  B.box('red',-195.6,1.1,238.5,1,1.85,.75);B.box('white',-195.6,1.35,238.89,.8,.9,.04);B.box('white',-196.8,1.1,238.5,1,1.85,.75);B.box('dpan',-196.8,1.35,238.89,.8,.9,.04)},
  a1:(g,B)=>{const R=[335,-251.6,16.25,34.25],D=[335.6,-251,13.9,26.7],P2=Math.PI*2,all=(E,o,n=104)=>arcE(E,o,0,P2,n).slice(0,-1),S=B.S,tc=.743,H=11.2,H2=19.2,
    put=(rings,h,y,m)=>{const s=slabR(rings,h,y,m,g);s.bid='a1';PICK.push(s);return s},hoop=(E,o0,o1,y0,y1,m)=>put([all(E,o1),all(E,o0).reverse()],y1-y0,y0,m),
    ed=(E,t,w,o=0)=>{let nx=Math.sin(t)/E[2],nz=Math.cos(t)/E[3];const l=Math.hypot(nx,nz);nx/=l;nz/=l;const x=E[0]+(E[2]+o)*Math.sin(t),z=E[1]+(E[3]+o)*Math.cos(t);return{p:[x-nz*w/2,z+nx*w/2],L:w,ux:nz,uz:-nx,nx,nz,ry:Math.atan2(nx,nz)}};
@@ -144,10 +161,21 @@ ex(K){
   slab([[9.6,-116.9],[15.2,-116.9],[16.4,-115.2],[14.6,-112],[10.4,-112],[9.6,-112.8]],.95,3.1,C0.brn,g).bid='f1';const V=[[10.4,-116.8],[14.6,-116.8],[15,-115.2],[13.8,-113],[10.9,-113]];edges(V).forEach((e,i)=>{if(i)win(B,'cur',e,0,e.L,.15,3.1,Math.max(1,Math.round(e.L/1.1)),.2,0,0)});slab(V,.15,0,C0.gran,g);slab([[9.8,-116.9],[16,-116.9],[16.2,-115],[14.6,-111.8],[10.2,-111.8]],.1,0,C0.red2,g);
   // 北棟の南側: 1階の白い日よけ
   const N=ep([5.59,-116.95],[44.68,-117.32]),N2=N.nz>0?N:ep([44.68,-117.32],[5.59,-116.95]),n=5,w=N2.L/n;for(let i=0;i<n;i++){const d=(i+.5)*w,p=at(N2,d,.95);if(p[0]<17)continue;B.box('white',p[0],3.15,p[1],w-1.1,.1,1.5,N2.ry,.42);B.e('band',N2,i*w-.2,i*w+.2,0,3.7,.2,1.3)}
+  // 玄関のひさしの上は明るい色(航空写真)
+  slab([[9.9,-116.7],[15.1,-116.7],[16.1,-115.2],[14.5,-112.25],[10.5,-112.25],[9.9,-112.9]],.05,4.05,C0.wtile,g);
+  // 南棟の屋上: 東の端は、暗い屋根を白いL字の枠が囲む
+  slab([[-3.6,-111.9],[5.2,-111.9],[5.2,-99.4],[-3.6,-99.4]],.2,26.1,C0.dpan,g);[[[-3.6,-113.9],[7.3,-113.9],[7.3,-111.9],[-3.6,-111.9]],[[5.2,-111.9],[7.3,-111.9],[7.6,-101],[5.2,-101]]].forEach(P=>{const s=slab(P,.9,26.3,C0.white,g);s.bid='f1';PICK.push(s)});
+  // 北棟の屋上の白い立ち上がり
+  [[16.3,-130.8,16.3,-117.9],[12.2,-130.8,12.2,-123.3],[12.2,-123.3,23.4,-123.3],[23.4,-122.2,43.4,-122.2],[23.4,-126,23.4,-122.2]].forEach(([a,b,c,d])=>B.box('white',(a+c)/2,15.8,(b+d)/2,Math.abs(c-a)+.25,.5,Math.abs(d-b)+.25));B.box('white',39.6,16.2,-128.4,2.2,1.3,1.8);
+  // 北棟の奥: 1階が柱だけの通り抜けと、東の端の階段
+  {const x0=22.5,x1=44.1,z0=-131.9,z1=-124.6;B.box('step',(x0+x1)/2,.3,(z0+z1)/2,x1-x0,.6,z1-z0);for(let i=0;i<=4;i++)B.box('wall',x0+.6+(x1-x0-1)*i/4,1.9,z0+.45,.75,3.8,.75);for(let i=0;i<3;i++)B.box('step',x1+.2+i*.35,.225-i*.075,(z0+z1)/2,.4,.45-i*.15,z1-z0-.4);for(let x=25;x<44;x+=5)B.box('lampG',x,3.64,(z0+z1)/2,1.2,.06,.2);
+   const e=ep([44.4,-125.2],[44.05,-132]),E=e.nx>0?e:ep([44.05,-132],[44.4,-125.2]);B.e('wall',E,-.2,E.L+.1,3.7,16.5,0,.55);B.e('metal',E,-.25,E.L+.1,16.5,16.57,-.2,.6);const s=ep([44,-124.6],[22.5,-124.6]);door(B,s,18.5,2.2,.6,.02);win(B,'old',s,2,12,1.7,3,8,0,.03);B.box('red',27.6,1.52,-125.1,1,1.85,.75);B.box('white',27.6,1.8,-125.5,.8,.9,.04)}
+  // 奥の入口
+  {const e=ep([12,-131.75],[5.4,-131.72]);door(B,e,3.4,2.6,.1,.42);B.e('band',e,1.4,5.4,2.85,3.1,.3,2.3);B.e('step',e,1.4,5.4,0,.1,.3,2.6)}
   // 東の端の外階段: 角の丸い白い手すりが4段かさなる
   const z=-124.1,r=1.9,X=[];for(let i=0;i<=16;i++){const a=i/16*Math.PI;X.push([48.4+Math.sin(a)*r,z+Math.cos(a)*r])}const O=X.concat([[44.2,z-r],[44.2,z+r]]),In=X.map(p=>[48.4+(p[0]-48.4)*.9,z+(p[1]-z)*.9]).concat([[44.2,z-r*.9],[44.2,z+r*.9]]),fb=SK.f1b,h=15.5/4;
   for(let f=1;f<4;f++){const y=f*h;wall;const s=slab(O,.3,y-.25,fb.band,g),q=slabR([O,In.slice().reverse()],1.05,y+.05,fb.wall,g);s.bid=q.bid='f1';PICK.push(q)}const top=slab(O,2.9,14.2,fb.wall,g);top.bid='f1';PICK.push(top);
-  {const E=fe(44.65,-131.6,14.2,'e');[2.6,3,3.4].forEach(d=>{const p=at(E,d,.35);B.cyl('pipe',p[0],7.6,p[1],.16,15)});for(let f=0;f<4;f++){B.e('dark',E,5.7,9.3,f*h+.05,f*h+2.7,.08,.14);B.e('dark',E,11.6,12.6,f*h+1.1,f*h+2.5,.08,.14)}}B.box('band',46.4,3,z+3.2,3.6,.35,2);B.box('band',47.6,1.4,z+3.6,.4,2.8,.4)}};
+  {const E=fe(44.65,-131.6,14.2,'e');[2.6,3,3.4].forEach(d=>{const p=at(E,d,.75);B.cyl('pipe',p[0],9.6,p[1],.16,11.4)});for(let f=0;f<4;f++){B.e('dark',E,f?5.7:7.2,9.3,f*h+.05,f*h+2.7,.08,.14);B.e('dark',E,11.6,12.6,f*h+1.1,f*h+2.5,.08,.14)}}B.box('band',46.4,3,z+3.2,3.6,.35,2);B.box('band',47.6,1.4,z+3.6,.4,2.8,.4)}};
 },
 // 広場、門、グラウンドのネットと倉庫、池
 ground(K){
@@ -192,12 +220,30 @@ goal(-113,-211.5,7.3,0);goal(-73.5,-106.5,7.3,Math.PI);
  // れんが敷きの駐輪場: 車輪止めの列
  for(let r=0;r<5;r++)for(let i=0;i<9;i++){const x=-194.5+i*2.45,z=44+r*7.4;X.box('steel',x,.5,z,2.1,.05,.05);X.box('steel',x-1,.26,z,.05,.5,.05);X.box('steel',x+1,.26,z,.05,.5,.05)}
  flatR([[[-198,40,-172.5,40,-172.5,78,-198,78]]],mat(0x9c7f72,{p:'paver'}),.045);
- // 工学部の前庭の池
- const w=mesh(new T.CircleGeometry(4.6,30).rotateX(-Math.PI/2),GM.wat,scene,false);w.position.set(-178.5,.07,103.5);w.scale.x=1.35;for(let i=0;i<34;i++){const a=i/34*6.2832;X.box('stone',-178.5+Math.cos(a)*6.3,.16,103.5+Math.sin(a)*4.8,.95,.36,.6,-a+Math.PI/2)}}
+ // 工学部の前庭の噴水: 高さの違う水槽を2つずらしてつなぎ、つなぎ目に石を段に積む。まわりはれんが敷き
+ {const brick=mat(0xa08072,{p:'paver'});flatR([[[-189.5,92,-167.5,92,-167,111.5,-189,111.5]],[[-196.5,103.5,-189.3,103.5,-189.2,108.8,-196.5,109.6]]],brick,.052);C0.pool=new T.MeshStandardMaterial({color:C0.hedge.color.clone().lerp(GM.wat.color,.55),roughness:.08,metalness:.2,envMapIntensity:1.1});
+  [[-185.3,-174.5,99,104.1,.85],[-182.3,-171.4,104.1,108.9,.5]].forEach(([a,b,c,d,h])=>{const R=(k)=>[[a+k,c+k],[b-k,c+k],[b-k,d-k],[a+k,d-k]];slabR([R(0),R(.42).reverse()],h,0,C0.curb,scene);const w=mesh(new T.PlaneGeometry(b-a-.8,d-c-.8).rotateX(-Math.PI/2),C0.pool,scene,false);w.position.set((a+b)/2,h-.16,(c+d)/2)});
+  const st=['stone','gran','red2','stone','curb'];for(let i=0;i<15;i++){const u=i%5,v=Math.floor(i/5);X.box(st[(i*2+v)%5],-180.6+u*1.05,.62-v*.14+(u==2?.22:0),103.1+v*.95,1.0,1.1-v*.25+(u==2?.3:0),.9,(i*7%5-2)*.05)}
+  [-.9,0,.9].forEach(o=>X.cyl('steel',-178.5+o,1.5,102.4,.05,.5))}
+ // ---- 川: 土手の斜面と水面。土地の高さは別に計算してあるので、地面の高さはかぶせない
+ if(J.bankA){const g=new T.Group(),G=new T.BufferGeometry();scene.add(g);G.setAttribute('position',new T.Float32BufferAttribute(J.bankA[0],3));G.setIndex(J.bankA[1]);{const n=J.bankA[0].map((_,i)=>i%3==1?1:0);G.setAttribute('normal',new T.Float32BufferAttribute(n,3))}GM.bank.side=2;mesh(G,GM.bank,g,false);flatR(J.waterA,GM.wat,-2.95,g)}
+ // ---- 総合教育研究棟と機械系実験研究棟の間: 屋根付きの通路と、石の台のある庭 ----
+ {const pv=mat(0xb5afa4,{p:'paver'}),soil=mat(0xb09a7c,{p:'soil'});C0.sky=mat(0x9fc6d2,{roughness:.25,metalness:.2});const a=[-267,60],b=[-262,82];
+  flatR([[[-268.3,60,-265.7,60,-260.7,82,-263.3,82]],[[-251,73,-246,71.5,-239,77,-240,82.5,-249,84]],[[-258,84.5,-240,84.5,-240,87,-258,87]]],pv,.056);flatR([[[-241,66,-233,61,-224,58.5,-214,58.5,-213,70,-216,82,-222,80,-228,70,-236,70]]],soil,.045);
+  beam('wtile',a,b,2.7,.16,2);beam('metal',a,b,2.62,.08,1.7);run(a,b,3.6,(x,z)=>[-.85,.85].forEach(o=>X.cyl('steel',x+o*.975,1.32,z-o*.22,.06,2.64)));
+  X.box('sky',-270.3,3,55.8,4.6,.1,9.4,0,0);[-272.3,-268.3].forEach(x=>[52.4,56.2,60].forEach(z=>X.cyl('steel',x,1.5,z,.07,3)));
+  [[-249,77],[-246.2,75.6],[-247.6,82],[-244.9,80.4],[-242,79.4]].forEach(([x,z])=>X.box('curb',x,.24,z,2.4,.44,.75,.66));X.cyl('curb',-216.7,.18,65,1.6,.36);
+  [[-245.2,70],[-241.7,68],[-253.6,78.6],[-252.8,79.8],[-269,81.5]].forEach(([x,z],i)=>HEDGE.push([x,z,1.1,1.3,4,0,i]))}
+ // 弓道場の芝と、両わきのネット
+ flatR([[[.7,-329.4,27,-329.4,27,-318,.7,-318]]],GM.gr||C0.hedge,.06);[-329.7,-317.5].forEach(z=>{const a=[.5,z],b=[26.6,z];sheet('net',a,b,.1,3.4);run(a,b,5.2,(x,z)=>X.cyl('green',x,1.75,z,.05,3.5));beam('green',a,b,3.4,.05,.05)});
+ // 人文学部の玄関前のれんが敷き
+ flatR([[[8,-104,19.6,-104,19.6,-111.6,17,-113.2,10.2,-113.2,10.2,-107.2,8,-107.2]]],mat(0xa8705f,{p:'paver'}),.062)}
 },
 // 建物まるごと手作りの棟
 custom:{
 g16(K){
+  // 川の水面: 共通のビューアが敷く水の面は、土手や橋の高さにつられて持ち上がるので、川の高さまで下げる
+  K.scene.children.forEach(o=>{const p=o.isMesh&&o.material.roughness==.25&&o.geometry.attributes.position;if(!p||p.count<6)return;for(let i=0;i<p.count;i++)if(p.getY(i)>-3.1)p.setY(i,-3.1);p.needsUpdate=true;o.geometry.computeBoundingSphere()});
   const {T,J,mat,col,SK,C0,G,TINT,BX,Bld,edges,fe,scene,NL,grp}=K;
 {const g=new T.Group(),q=J.b.find(b=>b.id=='g16').parts[0],fe=edges(q.R[0]).sort((a,b)=>b.nz*b.L-a.nz*a.L).find(e=>e.L>50),A=fe.ux>0?fe.p:[fe.p[0]+fe.ux*fe.L,fe.p[1]+fe.uz*fe.L];g.position.set(A[0],0,A[1]);g.rotation.y=Math.atan2(-fe.uz*Math.sign(fe.ux),Math.abs(fe.ux));g.scale.set(fe.L/56,1,(edges(q.R[0]).find(e=>e.L<50&&e.L>30)||{L:39}).L/39);const F=4.1,D=39;
  const BQ=new Bld(SK.r),L={con:[],dgray:[],wht:[],mul:[],roof:[],win:[],deck:[],lawn:[],wood:[],ac:[],lite:[],floor:[],rail:[]},b=(k,u0,u1,v0,v1,y0,y1)=>k=='win'?wq(u0,u1,v0,v1,y0,y1):L[k].push([(u0+u1)/2,(y0+y1)/2,-(v0+v1)/2,u1-u0,y1-y0,v1-v0,0]);
