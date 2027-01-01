@@ -224,7 +224,9 @@ goal(-113,-211.5,7.3,0);goal(-73.5,-106.5,7.3,Math.PI);
  {const brick=mat(0xa08072,{p:'paver'});flatR([[[-189.5,92,-167.5,92,-167,111.5,-189,111.5]],[[-196.5,103.5,-189.3,103.5,-189.2,108.8,-196.5,109.6]]],brick,.052);C0.pool=new T.MeshStandardMaterial({color:C0.hedge.color.clone().lerp(GM.wat.color,.55),roughness:.08,metalness:.2,envMapIntensity:1.1});
   [[-185.3,-174.5,99,104.1,.85],[-182.3,-171.4,104.1,108.9,.5]].forEach(([a,b,c,d,h])=>{const R=(k)=>[[a+k,c+k],[b-k,c+k],[b-k,d-k],[a+k,d-k]];slabR([R(0),R(.42).reverse()],h,0,C0.curb,scene);const w=mesh(new T.PlaneGeometry(b-a-.8,d-c-.8).rotateX(-Math.PI/2),C0.pool,scene,false);w.position.set((a+b)/2,h-.16,(c+d)/2)});
   const st=['stone','gran','red2','stone','curb'];for(let i=0;i<15;i++){const u=i%5,v=Math.floor(i/5);X.box(st[(i*2+v)%5],-180.6+u*1.05,.62-v*.14+(u==2?.22:0),103.1+v*.95,1.0,1.1-v*.25+(u==2?.3:0),.9,(i*7%5-2)*.05)}
-  [-.9,0,.9].forEach(o=>X.cyl('steel',-178.5+o,1.5,102.4,.05,.5))}
+  [-.9,0,.9].forEach(o=>X.cyl('steel',-178.5+o,1.5,102.4,.05,.5))
+  // 噴水のわきの灰皿(置き場所は推定): ステンレスの筒に、黒い受け皿
+  {const x=-187.1,z=105.2;X.cyl('dark',x,.1,z,.2,.06);X.cyl('steel',x,.46,z,.15,.68);X.cyl('steel',x,.82,z,.2,.05);X.cyl('dark',x,.85,z,.165,.02)}}
  // ---- 川: 土手の斜面と水面。土地の高さは別に計算してあるので、地面の高さはかぶせない
  if(J.bankA){const g=new T.Group(),G=new T.BufferGeometry();scene.add(g);G.setAttribute('position',new T.Float32BufferAttribute(J.bankA[0],3));G.setIndex(J.bankA[1]);{const n=J.bankA[0].map((_,i)=>i%3==1?1:0);G.setAttribute('normal',new T.Float32BufferAttribute(n,3))}GM.bank.side=2;mesh(G,GM.bank,g,false);flatR(J.waterA,GM.wat,-2.95,g)}
  // ---- 総合教育研究棟と機械系実験研究棟の間: 屋根付きの通路と、石の台のある庭 ----
@@ -246,42 +248,87 @@ g16(K){
   K.scene.children.forEach(o=>{const p=o.isMesh&&o.material.roughness==.25&&o.geometry.attributes.position;if(!p||p.count<6)return;for(let i=0;i<p.count;i++)if(p.getY(i)>-3.1)p.setY(i,-3.1);p.needsUpdate=true;o.geometry.computeBoundingSphere()});
   const {T,J,mat,col,SK,C0,G,TINT,BX,Bld,edges,fe,scene,NL,grp}=K;
 {const g=new T.Group(),q=J.b.find(b=>b.id=='g16').parts[0],fe=edges(q.R[0]).sort((a,b)=>b.nz*b.L-a.nz*a.L).find(e=>e.L>50),A=fe.ux>0?fe.p:[fe.p[0]+fe.ux*fe.L,fe.p[1]+fe.uz*fe.L];g.position.set(A[0],0,A[1]);g.rotation.y=Math.atan2(-fe.uz*Math.sign(fe.ux),Math.abs(fe.ux));g.scale.set(fe.L/56,1,(edges(q.R[0]).find(e=>e.L<50&&e.L>30)||{L:39}).L/39);const F=4.1,D=39;
- const BQ=new Bld(SK.r),L={con:[],dgray:[],wht:[],mul:[],roof:[],win:[],deck:[],lawn:[],wood:[],ac:[],lite:[],floor:[],rail:[]},b=(k,u0,u1,v0,v1,y0,y1)=>k=='win'?wq(u0,u1,v0,v1,y0,y1):L[k].push([(u0+u1)/2,(y0+y1)/2,-(v0+v1)/2,u1-u0,y1-y0,v1-v0,0]);
+ const BQ=new Bld(SK.r),L=Object.fromEntries('con,dgray,wht,mul,frm,jnt,panel,sof,col,post,roof,deck,deckg,bedb,wstep,wood,ac,louv,floor,lite'.split(',').map(k=>[k,[]])),b=(k,u0,u1,v0,v1,y0,y1)=>k=='win'?wq(u0,u1,v0,v1,y0,y1):L[k].push([(u0+u1)/2,(y0+y1)/2,-(v0+v1)/2,u1-u0,y1-y0,v1-v0,0]);
  const wq=(u0,u1,v0,v1,y0,y1)=>{const al=u1-u0>v1-v0,l=al?u1-u0:v1-v0,n=Math.max(1,Math.round(l/1.25)),tn=TINT.r;for(let i=0;i<n;i++){const t=(i+.5)/n*l;al?BQ.glass(u0+t,(y0+y1)/2,-(v0+v1)/2,l/n,y1-y0,.07,0,tn[i%tn.length]):BQ.glass((u0+u1)/2,(y0+y1)/2,-(v0+t),.07,y1-y0,l/n,0,tn[i%tn.length])}for(let i=0;i<=n;i++){const t=i/n*l;al?b('mul',u0+t-.03,u0+t+.03,v0-.06,v1+.06,y0,y1):b('mul',u0-.06,u1+.06,v0+t-.03,v0+t+.03,y0,y1)}[y0,y0+(y1-y0)*.72,y1].forEach(y=>al?b('mul',u0,u1,v0-.05,v1+.05,y-.03,y+.03):b('mul',u0-.05,u1+.05,v0,v1,y-.03,y+.03))};
- const gl=new T.MeshStandardMaterial({color:col(0x9cc0cf),transparent:true,opacity:.34,roughness:.05,metalness:.5,envMapIntensity:1.6,side:2,depthWrite:false});
- const pane=(u0,u1,v0,v1,y0,y1)=>{const m=new T.Mesh(BX,gl);m.scale.set(Math.max(.06,u1-u0),y1-y0,Math.max(.06,v1-v0));m.position.set((u0+u1)/2,(y0+y1)/2,-(v0+v1)/2);g.add(m);
-  const al=u1-u0>v1-v0,l=al?u1-u0:v1-v0,n=Math.max(1,Math.round(l/1.5));for(let i=0;i<=n;i++){const t=i/n*l;al?b('mul',u0+t-.05,u0+t+.05,v0-.12,v0+.1,y0,y1):b('mul',u0-.12,u0+.12,v0+t-.05,v0+t+.05,y0,y1)}for(let y=y0+F/2;y<y1;y+=F/2)al?b('mul',u0,u1,v0-.08,v0+.06,y-.04,y+.04):b('mul',u0-.08,u0+.08,v0,v1,y-.04,y+.04)};
- // 左の棟(3階、屋上はテラス) と 奥・右の棟(4階)
- b('con',0,6,0,D,0,3*F);b('con',6,13,7,D,0,3*F);b('roof',.3,12.7,7.3,D-.3,3*F,3*F+.12);
- b('con',13,21,28,D-1.4,0,3*F);b('con',21,46,28,D-1.4,0,4*F);b('con',46,54.6,8,D-1.4,0,4*F);b('con',46,56,7.2,8,0,4*F+.7);
- b('roof',21,54.6,28,D-1.4,4*F,4*F+.12);b('roof',46,54.6,8,28,4*F,4*F+.12);b('roof',13,21,28,D-1.4,3*F,3*F+.12);
- // 深い格子の外壁: 右の側面と奥
- for(let i=0;i<=6;i++){const v=8+i*(D-8)/6;b('wht',54.5,56,v-.28,v+.28,0,4*F+.7)}for(let f=0;f<=4;f++)b('wht',54.5,56,8,D,f*F-(f?.28:0),f*F+(f==4?.7:.5));
- for(let i=0;i<6;i++)for(let f=0;f<4;f++)b('win',54.6,54.66,8.6+i*(D-8)/6,7.5+(i+1)*(D-8)/6,f*F+1.1,f*F+3.5);
- for(let i=0;i<=9;i++){const u=13+i*43/9,h=u<21?3:4;b('wht',u-.28,u+.28,D-1.5,D,0,h*F+.7)}for(let f=0;f<=4;f++)b('wht',f==4?21:0,56,D-1.5,D,f*F-(f?.28:0),f*F+(f==4||f==3?.6:.5));
- for(let i=0;i<9;i++)for(let f=0;f<(i<2?3:4);f++)b('win',13.6+i*43/9,12.5+(i+1)*43/9,D-1.42,D-1.36,f*F+1.1,f*F+3.5);
- for(let i=0;i<5;i++)for(let f=0;f<3;f++)b('win',-.06,0,7+i*6.3,11.6+i*6.3,f*F+1.1,f*F+3.2);
- // 中庭側の窓
- for(let f=2;f<4;f++){for(let i=0;i<5;i++)b('win',22+i*4.8,26+i*4.8,27.92,28,f*F+.6,f*F+3.3);for(let i=0;i<4;i++)b('win',45.92,46,10+i*4.5,13.7+i*4.5,f*F+.6,f*F+3.3)}for(let i=0;i<4;i++)b('win',13,13.08,9+i*4.6,12.8+i*4.6,2*F+.6,2*F+3.2);
- [[0,6,0,.3],[0,.3,0,D]].forEach(a=>b('wht',...a,3*F,3*F+.6));b('rail',6,13,7,7.06,3*F,3*F+1.1);b('rail',12.94,13,7,28,3*F,3*F+1.1);
- // ガラスの階段室(左)と、板張りの面
- pane(6,12.6,.4,.4,0,3*F);pane(6.05,6.05,.4,.5,0,3*F);b('wht',5.9,13.4,-.3,7.2,3*F,3*F+.45);b('dgray',12.6,13,.3,7,2*F,3*F);for(let f=1;f<3;f++)b('floor',6.2,12.6,2.2,7,f*F-.2,f*F);
- // ロッジア: 2階分のガラス
- const H=2*F+.35;pane(13,35,.6,.6,0,H-.4);pane(35,45.5,4.2,4.2,0,H-.4);pane(35,35,.6,4.2,0,H-.4);pane(45.5,45.5,4.2,8,0,H-.4);
- b('wht',12.6,52,-1.1,9.4,H-.4,H+.05);b('dgray',35,52,-.9,-.7,H-.95,H-.4);[13,20.5,28,35.2,43,51].forEach(u=>b('wht',u-.24,u+.24,.05,.53,0,H-.4));[4,7].forEach(v=>b('wht',50.8,51.25,v-.2,v+.2,0,H-.4));
- b('floor',12.8,56,-3,9,.02,.12);b('floor',20,34,6,9.4,F-.25,F);b('floor',36,46,2.6,8,F-.3,F);b('rail',36,46,2.6,2.66,F,F+1.1);
- for(let i=0;i<18;i++)b('floor',22+i*.42,22.5+i*.42,2.6,4.6,.2+i*.22,.36+i*.22);for(let i=0;i<18;i++)b('floor',29.5-i*.42,30-i*.42,4.9,5.9,F+.2+i*.22,F+.36+i*.22);
- // 4階までのガラスの塔(階段室)
- pane(38.5,46,.6,.6,H,4*F+1.2);pane(46,46,.6,7.2,H,4*F+1.2);pane(38.5,38.5,.6,9,H,4*F+1.2);b('dgray',38.2,46.3,.3,9.2,4*F+1.2,4*F+2);b('con',38.7,45.8,8.6,9,H,4*F+1.2);b('floor',38.7,45.8,4.6,8.6,3*F-.2,3*F);for(let i=0;i<17;i++)b('floor',39.5+i*.34,40+i*.34,2.2,3.8,2*F+.6+i*.23,2*F+.78+i*.23);
- // 多目的ホールと、その上のテラス
- b('con',21,37,11,26,0,H+.3);b('wood',20.8,37.2,10.8,11,.1,H-.6);b('deck',20.6,37.4,9.4,26.4,H+.3,H+.45);b('lawn',25,32,15,21.5,H+.45,H+.8);[[21,37,26.3,26.36],[20.6,20.66,9.4,26.4],[37.34,37.4,9.4,26.4]].forEach(a=>b('rail',...a,H+.45,H+1.5));b('deck',13,38,1.5,9.4,H+.05,H+.12);b('rail',13,38.4,.2,.26,H+.05,H+1.15);
- b('wht',13,38.4,6,9.4,3*F-.15,3*F+.15);for(let i=0;i<=6;i++)b('wht',13.6+i*4,13.8+i*4,6.4,6.6,H,3*F);for(let i=0;i<20;i++)b('deck',14+i*.42,14.5+i*.42,10,11.6,H+.5+i*.19,H+.64+i*.19);
- // 入口の庇と屋上の設備
- b('wht',30,41,-6.5,-1.2,3.1,3.4);[31,35.5,40].forEach(u=>b('wht',u-.15,u+.15,-6,-5.7,0,3.1));for(let i=0;i<6;i++)b('ac',29+(i%3)*3,31+(i%3)*3,30.5+Math.floor(i/3)*3,32.6+Math.floor(i/3)*3,4*F,4*F+1.9);b('wht',42,45.5,24,28,4*F,4*F+1.6);for(let i=0;i<12;i++)b('ac',2+(i%3)*2.8,3.8+(i%3)*2.8,24+Math.floor(i/3)*2.4,25.8+Math.floor(i/3)*2.4,3*F,3*F+1.5);
- const mt={con:mat(0xb9bab6,{p:'conc',amt:.45}),dgray:mat(0x4d545a,{p:'seam',roughness:.5}),wht:mat(0xe8e8e4,{p:'conc',amt:.2}),mul:C0.metal,roof:mat(0xc9c7bf,{p:'roof',amt:.4}),deck:mat(0xa58d70,{p:'wood'}),lawn:G.gr,wood:mat(0xa87542,{p:'wood'}),ac:C0.ac,floor:mat(0xa9a69d,{p:'conc',amt:.4}),lite:C0.lampG,rail:new T.MeshStandardMaterial({color:col(0xa9c6d2),transparent:true,opacity:.3,roughness:.1,metalness:.3,depthWrite:false})};
- [['wood',.5],['floor',.42],['lite',0]].forEach(([k,v])=>{if(v){mt[k].emissive=col(0xffc27a);mt[k].emissiveIntensity=0;NL.push([mt[k],v])}});gl.emissive=col(0xffb866);gl.emissiveIntensity=0;NL.push([gl,.5]);
- for(let u=16;u<50;u+=5)[2,7].forEach(v=>b('lite',u-.6,u+.6,v-.12,v+.12,H-.5,H-.42));for(let u=22;u<37;u+=3)b('lite',u,u+1.6,10.6,10.7,H-1.4,H-1.25);
- for(const k in L){if(!L[k].length)continue;const I=new T.InstancedMesh(BX,mt[k],L[k].length),o=new T.Object3D();L[k].forEach((a,i)=>{o.position.set(a[0],a[1],a[2]);o.scale.set(a[3],a[4],a[5]);o.updateMatrix();I.setMatrixAt(i,o.matrix)});I.castShadow=!['mul','rail','lite'].includes(k);I.receiveShadow=true;I.frustumCulled=false;g.add(I)}BQ.add(g,'g16');
+ // 形の根拠: 大学の建物案内(平面図、断面図、写真)と航空写真。u=正面に沿って左から右、v=正面から奥へ
+ const gl=new T.MeshStandardMaterial({color:col(0x7d9fae),transparent:true,opacity:.4,roughness:.05,metalness:.5,envMapIntensity:1.6,side:2,depthWrite:false});
+ const pane=(u0,u1,v0,v1,y0,y1,st=1.5,tr=F/2)=>{const m=new T.Mesh(BX,gl);m.scale.set(Math.max(.06,u1-u0),y1-y0,Math.max(.06,v1-v0));m.position.set((u0+u1)/2,(y0+y1)/2,-(v0+v1)/2);g.add(m);
+  const al=u1-u0>v1-v0,l=al?u1-u0:v1-v0,n=Math.max(1,Math.round(l/st));for(let i=0;i<=n;i++){const t=i/n*l;al?b('frm',u0+t-.045,u0+t+.045,v0-.14,v0+.1,y0,y1):b('frm',u0-.14,u0+.14,v0+t-.045,v0+t+.045,y0,y1)}for(let y=y0+tr;y<y1-.3;y+=tr)al?b('frm',u0,u1,v0-.09,v0+.06,y-.035,y+.035):b('frm',u0-.09,u0+.09,v0,v1,y-.035,y+.035);[y0+.06,y1-.06].forEach(y=>al?b('frm',u0,u1,v0-.13,v0+.1,y-.06,y+.06):b('frm',u0-.13,u0+.13,v0,v1,y-.06,y+.06))};
+ // 手すり(細い縦棒)、屋上の立ち上がり、外壁の目地
+ const rl=(u0,u1,v0,v1,y,h=1.1)=>{const al=u1-u0>v1-v0,l=al?u1-u0:v1-v0,n=Math.max(1,Math.round(l/1.3)),m=Math.round(l/.26);[h,h*.08].forEach(k=>al?b('mul',u0,u1,v0-.03,v0+.03,y+k-.03,y+k+.03):b('mul',u0-.03,u0+.03,v0,v1,y+k-.03,y+k+.03));for(let i=0;i<=m;i++){const t=i/m*l,w=i%Math.max(1,Math.round(m/n))?.011:.03;al?b('mul',u0+t-w,u0+t+w,v0-w,v0+w,y,y+h):b('mul',u0-w,u0+w,v0+t-w,v0+t+w,y,y+h)}};
+ const par=(u0,u1,v0,v1,y,h=.75,s='fblr')=>{const w=.34;s.includes('f')&&b('wht',u0,u1,v0,v0+w,y,y+h);s.includes('b')&&b('wht',u0,u1,v1-w,v1,y,y+h);s.includes('l')&&b('wht',u0,u0+w,v0+w,v1-w,y,y+h);s.includes('r')&&b('wht',u1-w,u1,v0+w,v1-w,y,y+h)};
+ const jt=(u0,u1,v0,v1,n,f)=>{const al=u1-u0>v1-v0,l=al?u1-u0:v1-v0,e=.012;for(let i=1;i<f;i++)al?b('jnt',u0,u1,v0-e,v0+e,i*F-.03,i*F+.03):b('jnt',u0-e,u0+e,v0,v1,i*F-.03,i*F+.03);for(let i=1;i<n;i++){const t=i/n*l;al?b('jnt',u0+t-.02,u0+t+.02,v0-e,v0+e,.1,f*F+.7):b('jnt',u0-e,u0+e,v0+t-.02,v0+t+.02,.1,f*F+.7)}};
+ const box=(u0,u1,v0,v1,h,k='con')=>{b(k,u0,u1,v0,v1,0,h);b('roof',u0+.1,u1-.1,v0+.1,v1-.1,h,h+.1)};
+ const H=2*F+.35,DK=H+.45,T3=3*F+.12;
+ // ---- 本体: 左の棟は3階、奥は左の3間だけ3階で残りは4階、右の棟は4階 ----
+ box(1.1,10.5,0,26.8,3*F);box(10.5,12.8,9,26.8,3*F);box(12.8,20,9,16,3*F);box(1.1,15,26.8,38.1,3*F);box(15,45.4,26.8,38.1,4*F);box(43.2,45.4,11.2,26.8,4*F);box(45.4,55,11.2,38.1,4*F);box(36,43.2,19.7,26.8,4*F);box(12.8,20,22.5,26.8,4*F);
+ // 左の棟の正面の壁は少し前に出る
+ b('con',0,10.5,-.7,.1,0,3*F+.75);b('dgray',10.44,10.56,-.66,.9,0,3*F+.7);jt(0,10.5,-.705,-.7,3,3);
+ // 右の棟の正面と奥、左奥の耐震壁
+ b('con',52,56.2,10.6,11.3,0,4*F+.75);jt(52,56.2,10.595,10.6,1,4);b('con',45.2,56.2,38,39,0,4*F+.75);b('con',0,1.2,26.8,39,0,3*F+.75);jt(-.005,0,26.8,39,3,3);b('jnt',45.2,56.2,38.99,39.012,F-.03,F+.03);[2,3].forEach(f=>b('jnt',45.2,56.2,38.99,39.012,f*F-.03,f*F+.03));b('jnt',50.7,50.74,38.99,39.012,.1,4*F+.7);
+ // ---- 日よけを兼ねた深い格子(右の側面、左の側面、奥) ----
+ const grid=(side,p0,p1,n,fl)=>{const w=(p1-p0)/n,q={r:[55,56.2],l:[0,1.1],k:[38.1,39.2]}[side],put=(k,a0,a1,y0,y1,d0=q[0],d1=q[1])=>side=='k'?b(k,a0,a1,d0,d1,y0,y1):b(k,d0,d1,a0,a1,y0,y1),gz=side=='r'?[55,55.07]:side=='l'?[1.03,1.1]:[38.1,38.17],sl=side=='r'?[55,55.3]:side=='l'?[.8,1.1]:[38.1,38.4];
+  for(let i=0;i<=n;i++){const f=Math.max(i?fl(i-1):0,i<n?fl(i):0);put('wht',p0+i*w-.19,p0+i*w+.19,0,f*F+.75)}
+  for(let i=0;i<n;i++){const a=p0+i*w+.19,e=p0+(i+1)*w-.19,f=fl(i);for(let y=0;y<=f;y++)put('wht',a,e,y?y*F-.2:0,y==f?y*F+.75:y?y*F+.2:.16);for(let y=0;y<f;y++){put('win',a+.25,e-.25,y*F+1.05,y*F+3.45,...gz);put('wht',a+.15,e-.15,y*F+.95,y*F+1.05,...sl);put('wht',a+.15,e-.15,y*F+3.45,y*F+3.52,...sl);put('mul',a+.7,a+1,y*F+3.56,y*F+3.72,...sl)}}};
+ grid('r',11.5,38.2,6,()=>4);grid('l',.3,26.8,6,()=>3);grid('k',1.1,43.2,9,i=>i<3?3:4);
+ // 奥の1階の設備の部屋の扉
+ [28.3,33,42].forEach(u=>{b('dgray',u-1.3,u+1.3,38.15,38.24,.1,2.5);b('mul',u-.02,u+.02,38.22,38.28,.1,2.5)});
+ // ---- 正面の左: 3階まで吹き抜けるガラスの階段室 ----
+ const V=.9;pane(10.6,20.4,V,V,.15,3*F-.25,1.22);b('wht',10.5,20.9,.3,9.2,3*F-.25,3*F+.28);b('roof',10.7,20.7,.5,9.1,3*F+.28,3*F+.34);par(10.5,20.9,.3,9.2,3*F+.28,.35,'fr');
+ b('panel',20.35,20.6,V,5.4,2*F,3*F-.25);jt(20.605,20.61,V,5.4,2,1);b('jnt',20.6,20.615,2.9,2.94,2*F,3*F-.3);b('win',20.5,20.57,5.6,8.8,2*F+.7,3*F-.5);b('panel',20.35,20.55,5.4,9,2*F,2*F+.7);
+ [10.9,15.6,20.3].forEach(u=>b('wht',u-.17,u+.17,V+.15,V+.5,0,3*F-.25));
+ for(let f=1;f<3;f++){b('floor',10.5,20.4,5,9,f*F-.25,f*F);rl(10.6,20.3,5,5.01,f*F)}
+ const stair=(k,u0,du,v0,v1,y0,y1,n)=>{const r=(y1-y0)/n,t=du/n;for(let i=0;i<n;i++){const a=u0+i*t,c=a+t*1.15;b(k,Math.min(a,c),Math.max(a,c),v0,v1,y0+(i+1)*r-.07,y0+(i+1)*r)}for(const v of[v0,v1])for(let i=0;i<=n;i+=2){const a=u0+i*t,y=y0+i*r;b('mul',a-.02,a+.02,v-.02,v+.02,y,y+1);if(i<n){const c=u0+Math.min(n,i+2)*t,y2=y0+Math.min(n,i+2)*r,L0=Math.hypot(c-a,y2-y);tilt.push([(a+c)/2,(y+y2)/2+1,-v,L0,.05,.05,Math.atan2(y2-y,c-a)]);tilt.push([(a+c)/2,(y+y2)/2-.12,-v,L0,.26,.06,Math.atan2(y2-y,c-a)])}}},tilt=[];
+ stair('floor',12,7,2.2,3.8,.15,F,22);stair('floor',19,-7,3.2,4.8,F,2*F,22);
+ // ---- ロッジア: 2階分のガラスと、薄い大屋根 ----
+ pane(20.6,35.6,V,V,.15,H-.55,1.25);b('floor',10.5,43.2,-.2,9,.02,.15);b('floor',43,56.2,-.2,11,.02,.15);
+ b('wht',20.6,56.5,-.9,9.3,H-.18,H+.1);b('wht',43,56.5,9.3,11.2,H-.18,H+.1);b('roof',20.9,56.2,-.6,9.2,H+.1,H+.15);b('panel',20.6,56.1,-.35,-.2,H-.75,H-.18);b('panel',56,56.15,-.35,10.6,H-.75,H-.18);b('sof',35.7,56,-.2,10.8,H-.72,H-.66);
+ for(let u=22;u<56;u+=2.4)b('jnt',u-.015,u+.015,-.365,-.35,H-.75,H-.18);for(let v=1.5;v<10.5;v+=2.4)b('jnt',56.15,56.165,v-.015,v+.015,H-.75,H-.18);
+ [25.6,30.6,35.8].forEach(u=>b('wht',u-.2,u+.2,V-.1,V+.4,0,H-.2));b('wht',42.6,43,V-.1,V+.4,0,H-.7);
+ for(let i=0;i<5;i++)b('col',55.5,55.72,.1+i*2.2,.32+i*2.2,0,H-.7);[46.6,50.2].forEach(u=>b('col',u,u+.2,.1,.3,0,H-.7));
+ // ロッジアの中: 2階の通路、幅の広い階段、ホール側の壁
+ b('floor',20.4,43.2,6.8,9,F-.25,F);rl(20.5,35.5,6.8,6.81,F);stair('floor',23.5,7.5,3.6,5.6,.15,F,23);b('wood',20,36,8.88,9,.15,F-.3);b('con',20,36,8.9,9,F,H-.2);[22,34].forEach(u=>b('dgray',u-.95,u+.95,8.82,8.9,.15,2.5));
+ // 入口: 奥まったガラスと自動ドア、2階のテラス
+ pane(35.8,43,5.4,5.4,.15,H-.72,1.2);pane(35.8,35.8,V,5.4,.15,H-.72,1.5);b('wht',35.9,43.1,1.3,5.4,F-.42,F);b('panel',35.9,43.1,1.28,1.32,F-.5,F+.06);rl(36,43,1.4,1.41,F);
+ b('dgray',37.6,41.4,5.2,5.3,2.55,2.75);[37.6,39.5,41.4].forEach(u=>b('dgray',u-.05,u+.05,5.2,5.3,.15,2.6));b('dgray',23,26,.72,.8,2.5,2.62);[23,24.5,26].forEach(u=>b('dgray',u-.04,u+.04,.72,.8,.15,2.5));
+ // 塔の足もと: 暗いガラスの階段室と、縦の桟の壁
+ pane(43,52,3.2,3.2,.15,H-.72,1.28);pane(52,52,3.2,8.4,.15,H-.72,1.3);b('dgray',43,52,8.4,11.3,0,4*F+.75);b('dgray',52,55,10.5,10.6,0,H-.7);for(let u=52.2;u<55;u+=.3)b('col',u,u+.08,10.36,10.5,.1,H-.72);
+ // ---- 大屋根の上の、ガラスの塔 ----
+ const TT=4*F-.1;pane(41,44.4,3.2,3.2,H+.15,TT,1.13);pane(44.9,52,3.2,3.2,H+.15,TT,1.42);pane(52,52,3.2,8.4,H+.15,TT,1.3);pane(41,41,3.2,8.4,H+.15,TT,1.3);b('wht',44.4,44.9,3.05,3.5,H+.1,TT);b('wht',41,44.4,3.08,3.3,3*F-.35,3*F+.35);b('wht',41.1,44.4,3.1,3.2,TT-.9,TT);
+ b('panel',40.8,52.2,3,8.6,TT,TT+.95);b('wht',40.6,52.4,2.8,8.8,TT+.95,TT+1.12);b('roof',40.8,52.2,3,8.6,TT+1.12,TT+1.16);for(let u=42.2;u<52;u+=1.42)b('jnt',u,u+.03,2.985,3,TT,TT+.95);
+ b('con',41,43.2,8.4,11.2,H,4*F);b('floor',41.1,44.6,3.5,8.4,3*F-.25,3*F);b('floor',44.6,51.8,6.8,8.4,3*F-.25,3*F);stair('floor',50.6,-5.6,3.9,5.1,2*F+.5,3*F-1.9,11);stair('floor',45,5.6,5.3,6.5,3*F-1.9,3*F,11);stair('floor',50.6,-5.6,3.9,5.1,3*F,4*F-2.2,10);stair('floor',50.5,-6,4.4,6,.15,F,22);stair('floor',44.5,6,6.1,7.6,F,2*F,22);b('floor',43.1,51.9,6.8,8.4,F-.25,F);
+ b('mul',53.1,53.24,10.44,10.58,H,4*F+.6);for(let y=H+1;y<4*F;y+=2)b('mul',53.05,53.29,10.5,10.6,y,y+.08);
+ // ---- ホールの上のテラス(2): れんが色の床、植え込み、左の棟の屋上への階段 ----
+ b('con',20,36,9,26.8,0,H+.3);b('deck',20,36,7.2,26.8,H+.3,DK);b('deck',36,43.2,7.2,9.3,H+.1,DK);
+ b('wht',23.2,30.8,15.2,22.8,DK,DK+.5);b('bedb',23.55,30.45,15.55,22.45,DK+.5,DK+.56);
+ {const r=new T.Mesh(new T.RingGeometry(2,3.35,40).rotateX(-Math.PI/2),G.gr);r.position.set(27,DK+.575,-19);r.receiveShadow=true;g.add(r)}
+ rl(36,36.01,9.3,19.7,DK);rl(20,20.01,16,22.5,DK);rl(36,43.2,9.3,9.31,DK);
+ stair('wstep',26.6,-6.6,11,12.8,DK,T3+.1,20);b('wht',26.4,27.1,10.9,12.9,DK,DK+.16);
+ // テラスの前の、細い柱の屋根
+ b('dgray',20.9,40.9,5.3,8.7,H+2.75,H+2.95);b('roof',21,40.8,5.4,8.6,H+2.95,H+3);for(let i=0;i<=7;i++)[5.6,8.3].forEach(v=>b('col',21.2+i*2.77,21.34+i*2.77,v,v+.14,H+.1,H+2.75));rl(20.9,40.9,5.2,5.21,H+.15);
+ // 光庭の底
+ b('deck',12.8,20,16,22.5,.02,.14);b('deck',36,43.2,9.3,19.7,.02,.14);
+ // ---- 中庭に向いた窓 ----
+ for(let f=2;f<4;f++)b('win',20.2,35.8,26.72,26.8,f==2?DK+.05:f*F+.95,f==2?3*F-.55:f*F+3.1);b('dgray',22.6,24.4,26.66,26.72,DK+.05,DK+2.3);
+ for(let f=0;f<3;f++){b('win',12.8,12.88,16.3,22.3,f*F+.9,f*F+3.1);b('win',13.2,19.6,15.98,16.06,f*F+1.8,f*F+2.9)}for(let f=0;f<4;f++)b('win',43.12,43.2,11.6,19.4,f*F+.9,f*F+3.2);
+ pane(15.4,19.7,22.42,22.42,DK-.2,4*F-.6,.86,1.05);b('dgray',15.4,19.7,22.46,22.5,.2,4*F-.6);b('frm',15.3,19.8,22.36,22.5,3*F-.3,3*F-.05);b('win',19.94,20.02,23.4,25.6,2*F+1.2,4*F-1);
+ [[38.8,2],[38.8,3]].forEach(([u,f])=>{b('win',u,u+.95,19.62,19.7,f*F+1.3,f*F+2.3);b('wht',u-.1,u+1.05,19.55,19.7,f*F+1.2,f*F+1.3)});b('mul',37,37.12,19.56,19.68,0,4*F+.4);b('mul',14.2,14.32,22.38,22.5,0,4*F+.4);
+ // ---- 屋上: 立ち上がり、テラス(3)、設備の置き場 ----
+ par(0,10.5,-.7,27,3*F,.75,'l');b('deckg',1.6,12.6,7.4,26.2,3*F+.1,T3+.03);b('deckg',12.6,19.8,9.2,15.8,3*F+.1,T3+.03);rl(12.8,12.81,16,26.6,T3);rl(12.8,20,16,16.01,T3);rl(20,20.01,9,10.9,T3);rl(20,20.01,12.9,16,T3);rl(1.4,12.8,7.3,7.31,T3);
+ par(0,15,26.8,39,3*F,1.5,'flb');par(15,45.4,26.8,39,4*F,.75,'flb');par(20,36,26.8,39,4*F,.75,'f');par(45.4,56.2,10.6,39,4*F,.75,'rb');par(36,43.2,19.7,26.8,4*F,.75,'fl');par(12.8,20,22.5,26.8,4*F,.75,'flr');par(43.2,45.4,11.2,20,4*F,.75,'l');
+ const fan=new T.CylinderGeometry(.42,.42,.06,14),fans=[],unit=(u,v,y,w=1.9,d=1.5,h=1.7)=>{b('wht',u-w/2-.08,u+w/2+.08,v-d/2-.05,v+d/2+.05,y,y+.15);b('ac',u-w/2,u+w/2,v-d/2,v+d/2,y+.15,y+h);for(let k=0;k<4;k++)b('jnt',u-w/2+.1,u+w/2-.1,v-d/2-.012,v-d/2,y+.45+k*.28,y+.5+k*.28);[-.46,.46].forEach(o=>fans.push([u+o,y+h+.03,-v]))};
+ const lou=(u0,u1,v0,v1,y,h=2)=>{const al=u1-u0>v1-v0,l=al?u1-u0:v1-v0,n=Math.round(l/2);for(let i=0;i<=n;i++){const t=i/n*l;al?b('mul',u0+t-.05,u0+t+.05,v0,v0+.1,y,y+h):b('mul',u0,u0+.1,v0+t-.05,v0+t+.05,y,y+h)}for(let k=0;k<h/.24;k++)al?b('louv',u0,u1,v0-.02,v0+.08,y+.12+k*.24,y+.25+k*.24):b('louv',u0-.02,u0+.08,v0,v1,y+.12+k*.24,y+.25+k*.24)};
+ for(let r=0;r<3;r++)for(let i=0;i<5;i++)unit(2.9+i*2.5,29.6+r*3.1,3*F+.1);lou(1,14.8,27.6,27.7,3*F,2.1);lou(14.7,14.8,27.6,38.4,3*F,2.1);
+ {const y=4*F+.1;lou(38.8,45.6,23.2,23.3,y);lou(38.8,45.6,36,36.1,y);lou(38.8,38.9,23.2,36,y);lou(45.6,45.7,23.2,36,y);for(let r=0;r<4;r++)for(let i=0;i<2;i++)unit(40.8+i*2.6,25+r*2.9,y);b('wht',16,18,24,26,y,y+1.7);b('mul',30,30.3,32,32.3,y,y+1.1);b('wht',24,25.1,33,34.1,y,y+.7)}
+ for(let u=18;u<37;u+=6)b('jnt',u,u+.04,27.2,38,4*F+.1,4*F+.108);for(let v=16;v<38;v+=6)b('jnt',46,55.8,v,v+.04,4*F+.1,4*F+.108);
+ // ---- 入口へ続く、柱と薄い板の庇 ----
+ for(let i=0;i<4;i++){const v=-2.1-i*2.5;[-.14,.14].forEach(o=>b('post',39.3+o-.08,39.3+o+.08,v-.13,v+.13,0,3.15));b('col',36.9,41.1,v-.55,v+.55,2.86,2.96);b('col',36.9,41.1,v-.07,v+.07,2.72,2.86)}
+ const mt={con:mat(0xc3c3be,{p:'conc',amt:.4}),dgray:mat(0x565c61,{p:'seam',roughness:.5}),wht:mat(0xe6e6e1,{p:'conc',amt:.2}),mul:C0.metal,frm:mat(0xd9dcdc,{roughness:.45,metalness:.3}),jnt:mat(0x8b8c88,{}),panel:mat(0xb4b9ba,{roughness:.5,metalness:.25}),sof:mat(0xd8d6cf,{}),col:mat(0x5d6265,{roughness:.45,metalness:.4}),post:mat(0x8e9496,{roughness:.4,metalness:.5}),roof:mat(0xd3d2cb,{p:'roof',amt:.35}),deck:mat(0xa9876f,{p:'wood'}),deckg:mat(0xaeb0ac,{p:'paver'}),bedb:mat(0x8d7046,{p:'soil'}),wstep:mat(0xd3d5d3,{}),wood:mat(0xa87542,{p:'wood'}),ac:C0.ac,louv:mat(0xc2c6c6,{roughness:.5}),floor:mat(0xb5b2a9,{p:'conc',amt:.4}),lite:C0.lampG};
+ [['wood',.5],['floor',.42],['sof',.35]].forEach(([k,v])=>{mt[k].emissive=col(0xffc27a);mt[k].emissiveIntensity=0;NL.push([mt[k],v])});gl.emissive=col(0xffb866);gl.emissiveIntensity=0;NL.push([gl,.5]);
+ for(let u=22;u<54;u+=4)[2.2,7.6].forEach(v=>b('lite',u-.5,u+.5,v-.1,v+.1,H-.82,H-.74));for(let f=1;f<4;f++)b('lite',12+f,13+f,6.5,6.7,f*F-.36,f*F-.28);
+ const o=new T.Object3D(),inst=(ge,m,n,fn,sh)=>{const I=new T.InstancedMesh(ge,m,n);for(let i=0;i<n;i++){o.rotation.set(0,0,0);o.scale.set(1,1,1);fn(i);o.updateMatrix();I.setMatrixAt(i,o.matrix)}I.castShadow=sh;I.receiveShadow=true;I.frustumCulled=false;g.add(I)};
+ for(const k in L)if(L[k].length)inst(BX,mt[k],L[k].length,i=>{const a=L[k][i];o.position.set(a[0],a[1],a[2]);o.scale.set(a[3],a[4],a[5])},!['mul','jnt','lite','frm'].includes(k));
+ inst(BX,mt.mul,tilt.length,i=>{const a=tilt[i];o.position.set(a[0],a[1],a[2]);o.scale.set(a[3],a[4],a[5]);o.rotation.z=a[6]},false);inst(fan,mt.col,fans.length,i=>o.position.set(...fans[i]),false);BQ.add(g,'g16');
  scene.add(g);g.updateMatrixWorld(true);grp('g16',g)}
 }}
 };
