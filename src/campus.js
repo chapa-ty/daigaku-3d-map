@@ -264,9 +264,9 @@ const CELL={};
 function flush(){for(const c in CELL){const g=new T.Group(),C=CELL[c];C.m.forEach((L,m)=>fuse(L,m,g));for(const k in BK[c]){const b=BK[c][k];inst(b.L,b.geo,b.m,g,b.gl)}scene.add(g);const s=new T.Box3().setFromPoints(C.b).getBoundingSphere(new T.Sphere());s.radius+=3;reg(g,s)}}
 const reg=(g,s,dn=170)=>{const det=[];g.traverse(o=>{if(o.det)det.push(o)});GRP.push({g,s,det,dn})};
 const SHD=[];
-// 影は、見ている範囲に合わせて付け直す
+// 影は、見ている範囲に合わせて付け直す。ずらす量は影の1マス(px)に合わせる（大きいと影が足もとから離れ、小さいと縞が出る）
 function shade(force){const t=ctl?ctl.target:new T.Vector3(),d=ctl?cam.position.distanceTo(t):600,r=Math.max(70,Math.min(470,d*.95)),c=new T.Vector3(t.x*(r>400?.35:1),0,t.z*(r>400?.35:1));c.y=hy(c.x,c.z);const k=[Math.round(c.x/8),Math.round(c.z/8),Math.round(r/20)].join();if(!force&&k==shade.k)return;shade.k=k;
- const o=sun.shadow.camera;o.left=o.bottom=-r;o.right=o.top=r;o.updateProjectionMatrix();sun.shadow.normalBias=Math.max(.16,r/650);sun.shadow.bias=-.0003;sun.target.position.copy(c);sun.target.updateMatrixWorld();sun.position.copy(c).addScaledVector(sdir,900);R.shadowMap.needsUpdate=true;dirty=true;shade.on=1}
+ const o=sun.shadow.camera;o.left=o.bottom=-r;o.right=o.top=r;o.updateProjectionMatrix();const px=2*r/SM;sun.shadow.normalBias=Math.max(.05,px*1.6);sun.shadow.bias=-(.03+px*.4)/(o.far-o.near);sun.target.position.copy(c);sun.target.updateMatrixWorld();sun.position.copy(c).addScaledVector(sdir,900);R.shadowMap.needsUpdate=true;dirty=true;shade.on=1}
 const ALT=()=>cam.position.y-hy(cam.position.x,cam.position.z);
 const FR=new T.Frustum(),PM=new T.Matrix4();
 function cull(sh){FR.setFromProjectionMatrix(PM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));const c=sun.target.position,r=sun.shadow.camera.right*1.42,vis=s=>FR.intersectsSphere(s)||sh&&Math.hypot(s.center.x-c.x,s.center.z-c.z)<r+s.radius+30,z=38/cam.fov;
