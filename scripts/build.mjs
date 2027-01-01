@@ -29,7 +29,9 @@ const unis = rd('data/universities.tsv', 'utf8').trim().split('\n').map(l => {
   if (!area || !/^https?:\/\//.test(url)) throw new Error('データを確認してください: ' + l);
   return {id, name, pref, area, url, grad: grad === 'grad', kind: kind || '国立', maps: loadMaps(id)};
 }).map(u => ({...u, map: u.maps[0]?.map}));
-for (const u of unis) if (u.id.includes('--') || (u.maps[0] && u.maps[0].id !== u.id) || (u.maps.length > 1 && !u.maps.every(c => isCampus(c.id)))) throw new Error('キャンパスの置き方を確認してください: ' + u.id);
+// 本部のキャンパスより先に、ほかのキャンパスだけを公開している大学。u/<大学ID>/ は公開中のキャンパスへの案内になる
+const subOnly = u => u.maps.length > 0 && u.maps[0].id !== u.id, named = u => u.maps.length > 1 || subOnly(u);
+for (const u of unis) if (u.id.includes('--') || ((u.maps.length > 1 || subOnly(u)) && !u.maps.every(c => isCampus(c.id)))) throw new Error('キャンパスの置き方を確認してください: ' + u.id);
 const put = unis.flatMap(u => u.maps); // 公開するマップ全部
 if (new Set(unis.map(u => u.id)).size !== unis.length) throw new Error('IDが重複しています');
 const live = unis.filter(u => u.map);
@@ -68,17 +70,17 @@ const home = up => `<section class="hero foam"><div><h1>大学のキャンパス
 <section class="band"><div class="in"><h2>学部・大学院別の建物案内</h2><div class="two">
 <div><h3>大学をめざす人</h3><p>毎日通うことになる場所を、入学前に確かめられます。</p><ul><li>授業を受ける講義棟と、学部ごとの校舎</li><li>図書館、食堂など、ふだん使う建物</li><li>オープンキャンパスの前に、門からの道順</li></ul></div>
 <div><h3>大学院をめざす人</h3><p>研究室のある建物と、その周りを確かめられます。</p><ul><li>研究科ごとの建物と研究棟</li><li>研究室訪問で向かう建物の場所</li><li>大学院だけの大学も、一覧から絞り込み</li></ul></div></div></div></section>
-<section class="band pale"><div class="in"><h2 style="margin-bottom:12px">${live.length ? `${live.length}校の3Dマップを公開中` : '3Dマップの公開状況'}</h2>${live.length ? `<p>${live.map(u => u.maps.length > 1 ? esc(u.name) + '：' + u.maps.map(c => `<a href="${L.uni(c.id, up)}">${esc(c.map.campus)}</a>`).join('、') : `<a href="${L.uni(u.id, up)}">${esc(u.name)}</a>`).join('<br>')}</p>` : '<p>最初のマップを準備しています。国立大学から始めて、公立大学、私立大学の順に増やします。</p>'}
+<section class="band pale"><div class="in"><h2 style="margin-bottom:12px">${live.length ? `${live.length}校の3Dマップを公開中` : '3Dマップの公開状況'}</h2>${live.length ? `<p>${live.map(u => named(u) ? esc(u.name) + '：' + u.maps.map(c => `<a href="${L.uni(c.id, up)}">${esc(c.map.campus)}</a>`).join('、') : `<a href="${L.uni(u.id, up)}">${esc(u.name)}</a>`).join('<br>')}</p>` : '<p>最初のマップを準備しています。国立大学から始めて、公立大学、私立大学の順に増やします。</p>'}
 <ul class="plan">${KINDS.map((k, i) => { const c = count(k); return `<li><h3>${k}大学</h3><b>${c.length ? `${c.filter(u => u.map).length} / ${c.length}校` : 'これから'}</b>${c.length ? '公開した数と対象の数' : i === 1 ? '国立大学のあとに追加' : '知名度の高い大学から追加'}</li>`; }).join('')}</ul></div></section>`;
 
 const list = up => `<section class="band"><div class="in"><h1>大学一覧</h1><div id="finder"><div><label for="q">大学名・都道府県</label><input id="q" type="search" placeholder="例：京都" autocomplete="off"></div><div><label for="area">地域</label><select id="area"><option value="">すべて</option>${Object.keys(AREAS).map(a => `<option>${a}</option>`).join('')}</select></div>
 <div><span class="lab">設置者</span><div class="seg" role="group" aria-label="設置者">${['', ...KINDS].map(k => `<button type="button" data-kind="${k}" aria-pressed="${!k}">${k || 'すべて'}</button>`).join('')}</div></div>
 <div><span class="lab">進学先</span><div class="seg" role="group" aria-label="進学先">${[['', 'すべて'], ['u', '学部がある大学'], ['g', '大学院だけの大学']].map(([v, t]) => `<button type="button" data-step="${v}" aria-pressed="${!v}">${t}</button>`).join('')}</div></div></div>
 <p id="hits" aria-live="polite">${unis.length}校</p><p id="none" hidden></p>
-${Object.keys(AREAS).map(a => `<div class="area" data-a="${a}"><h2>${a}</h2><ul>${unis.filter(u => u.area === a).sort((x, y) => KINDS.indexOf(x.kind) - KINDS.indexOf(y.kind)).map(u => `<li data-t="${esc(u.name + ' ' + u.pref)}" data-k="${u.kind}" data-s="${u.grad ? 'g' : 'u'}"><a href="${L.uni(u.id, up)}">${esc(u.name)}<small>${u.kind}・${u.pref}・<span${u.map ? ' class="open"' : ''}>${u.map ? '公開中' : '準備中'}</span>${u.maps.length > 1 ? '・' + u.maps.map(c => esc(c.map.campus.replace('キャンパス', ''))).join('、') : ''}</small></a></li>`).join('')}</ul></div>`).join('')}</div></section>`;
+${Object.keys(AREAS).map(a => `<div class="area" data-a="${a}"><h2>${a}</h2><ul>${unis.filter(u => u.area === a).sort((x, y) => KINDS.indexOf(x.kind) - KINDS.indexOf(y.kind)).map(u => `<li data-t="${esc(u.name + ' ' + u.pref)}" data-k="${u.kind}" data-s="${u.grad ? 'g' : 'u'}"><a href="${L.uni(subOnly(u) ? u.maps[0].id : u.id, up)}">${esc(u.name)}<small>${u.kind}・${u.pref}・<span${u.map ? ' class="open"' : ''}>${u.map ? '公開中' : '準備中'}</span>${named(u) ? '・' + u.maps.map(c => esc(c.map.campus.replace('キャンパス', ''))).join('、') : ''}</small></a></li>`).join('')}</ul></div>`).join('')}</div></section>`;
 
 const uni = (u, up) => isCampus(u.id) && u.map ? campus(u, up) : `<section class="band" style="padding-bottom:36px"><div class="in"><p class="crumb"><a href="${L.list(up)}">大学一覧</a> ＞ ${u.area}</p><h1>${esc(u.name)}</h1></div></section>
-${u.map ? tour(u.id, u.map, up) : `<section class="band foam"><div class="in empty"><div class="stack"><h2>3Dマップ準備中</h2><p>${u.grad ? '公開すると、研究科の建物や研究室のある棟を3Dで見られるようになります。' : '公開すると、学部の校舎と大学院の研究棟を3Dで見られるようになります。'}</p><a class="btn" href="${L.sample(up)}">見本で操作を試す</a></div>${plinth}</div></section>`}
+${u.sub ? `<section class="band foam"><div class="in empty"><div class="stack"><h2>3Dマップ公開中</h2><p>${u.maps.map(c => esc(c.map.campus)).join('、')}の3Dマップを公開しています。ほかのキャンパスは準備中です。</p>${u.maps.map(c => `<a class="btn" href="${L.uni(c.id, up)}">${esc(c.map.campus)}の3Dマップ</a>`).join('')}</div>${plinth}</div></section>` : u.map ? tour(u.id, u.map, up) : `<section class="band foam"><div class="in empty"><div class="stack"><h2>3Dマップ準備中</h2><p>${u.grad ? '公開すると、研究科の建物や研究室のある棟を3Dで見られるようになります。' : '公開すると、学部の校舎と大学院の研究棟を3Dで見られるようになります。'}</p><a class="btn" href="${L.sample(up)}">見本で操作を試す</a></div>${plinth}</div></section>`}
 <section class="band"><div class="in"><dl class="facts"><dt>設置者</dt><dd>${u.kind}</dd><dt>本部</dt><dd>${u.pref}</dd><dt>進学先</dt><dd>${u.grad ? '大学院のみ（学部はありません）' : '学部・大学院'}</dd><dt>公式サイト</dt><dd><a href="${esc(u.url)}">${esc(u.url)}</a></dd></dl><p class="note" style="margin-top:20px">入試や見学の最新情報は、大学の公式サイトで確認してください。</p></div></section>`;
 
 const M = loadMap('mihon');
@@ -98,7 +100,7 @@ const DESC = {
   sample: '架空のキャンパスで3Dマップの操作を試せる見本ページ。建物の説明や、学部・大学院別の建物の切り替えを体験できます。',
   about: 'サイトの目的、3Dマップの公開の順番、データの出典、お問い合わせ先。各大学の公式サイトではありません。',
 };
-const uniDesc = u => `${u.name}（${u.kind}・${u.pref}）` + (u.map
+const uniDesc = u => `${u.name}（${u.kind}・${u.pref}）` + (u.sub ? `の3Dマップの案内。${u.maps.map(c => c.map.campus).join('、')}を公開中です。` : u.map
   ? isCampus(u.id) ? `の${u.map.campus}を3Dマップで紹介。${u.map.buildings.length}棟の名前と紹介を見ながら、構内を自由に飛び回れます。` : `のキャンパスを3Dマップで紹介。${u.grad ? '研究科や研究室の' : '学部・大学院別に'}建物を確認できます。`
   : `の3Dマップは準備中です。${u.grad ? '大学院だけの大学' : '学部と大学院のある大学'}で、公式サイトへのリンクを掲載しています。`);
 const head = (t, desc, extra = '') => `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${esc(t)}</title>${extra}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(desc)}"><link rel="stylesheet" href="${FONT}">`;
@@ -127,7 +129,7 @@ for (const id of [...(P ? [] : ['mihon']), ...put.map(c => c.id)]) {
   if (isCampus(id) && existsSync(`${d}/model.js`)) buildSync({stdin: {contents: `import m from './model.js';(window.CAMPUS_MODEL??={})[${JSON.stringify(id)}]=m`, resolveDir: d}, bundle: true, minify: true, format: 'iife', charset: 'utf8', outfile: `${o}/model.js`});
 }
 const scripts = (id, up) => isCampus(id) ? `${existsSync(`data/maps/${id}/model.js`) ? `<script src="${up}maps/${id}/model.js${V}"></script>` : ''}<script src="${up}campus.js${V}"></script>` : `<script src="${up}viewer.js${V}"></script>`;
-const pages = [['home', '', SITE, home], ['list', 'list/', '大学一覧', list], ['sample', 'sample/', '見本のキャンパス', sample], ['about', 'about/', 'このサイトについて', about], ...unis.flatMap(u => (u.maps.length ? u.maps : [u]).map((c, i) => { const v = {...u, ...c}; return [`u-${v.id}`, `u/${v.id.replace('--', '/')}/`, u.maps.length > 1 ? `${u.name} ${v.map.campus}` : u.name, up => uni(v, up), uniDesc(v)]; }))];
+const pages = [['home', '', SITE, home], ['list', 'list/', '大学一覧', list], ['sample', 'sample/', '見本のキャンパス', sample], ['about', 'about/', 'このサイトについて', about], ...unis.flatMap(u => [...(subOnly(u) ? [{id: u.id, sub: true}] : []), ...(u.maps.length ? u.maps : [u])].map(c => { const v = {...u, ...c}; return [`u-${v.id}`, `u/${v.id.replace('--', '/')}/`, named(u) && !v.sub ? `${u.name} ${v.map.campus}` : u.name, up => uni(v, up), uniDesc(v)]; }))];
 if (P) {
   const maps = [['mihon', M], ...put.map(c => [c.id, c.map])];
   writeFileSync(`${OUT}/index.html`, head(SITE, DESC.home, `<meta name="claude:search" content="大学と大学院への進学を考える人に向けた、大学キャンパスの3Dマップ展示サイトの試作。架空のキャンパス模型を回転・拡大でき、国立大学85校の一覧を検索と絞り込みで探せる。白と水色の、建築模型のような見た目。キャンパスマップ、大学案内サイト。">`) + `<style>${css}</style></head><body>${top('')}<main>${pages.map(([id, , , f]) => `<div class="view" data-view="${id}" hidden>${f('')}</div>`).join('\n')}</main>${foot('')}
