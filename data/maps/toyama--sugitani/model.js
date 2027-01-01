@@ -55,9 +55,8 @@ const wide=K=>{const {T,J,mat,col,C0,GM,G,X,X_,scene,hy,pts,flatR,mesh}=K;let sd
    // 時刻に合わせて明るさを変える。霞の色にとけこませる
    q.onBeforeRender=()=>{const f=scene.fog.color,l=Math.max(.06,Math.min(1,f.r*.3+f.g*.5+f.b*.2));m.color.setRGB(l*.75+f.r*.35,l*.75+f.g*.35,l*.75+f.b*.35)};gr.add(q)});scene.add(gr)}
 };
-// 建物ができたあとに1度だけ: 大学の外の家の屋根と、木の葉の色を変える
-const late=K=>{if(late.on)return;late.on=1;const {T,J,scene,col}=K,RC=[0x3a3f45,0x554a44,0x8b8e90,0x4f6f96,0xcfcfca,0x7c4a40].map(col);let n=0;
- scene.children.forEach(G=>{const o=G.isGroup&&G.children.length==1&&G.children[0],a=o&&o.geometry&&o.geometry.attributes;if(!a||!a.color||!a.normal||a.normal.itemSize!=4)return;const N=a.normal.array,C=a.color.array;let up=false,c;for(let i=0;i<N.length/4;i++){const u=N[i*4+1]>100;if(u&&!up){{const k=+(J.rc[n]||0);c=RC[k==4&&n*7%5<3?0:k]}n++}up=u;if(u){C[i*4]=c.r*255;C[i*4+1]=c.g*255;C[i*4+2]=c.b*255}}a.color.needsUpdate=true});
+// 建物ができたあとに1度だけ: 大学の外の地面と道、木の葉の色を変える(外の建物は、全キャンパス共通の簡単なブロックのまま)
+const late=K=>{if(late.on)return;late.on=1;const {T,J,scene,col}=K;
  scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&!o.isInstancedMesh){const h=o.material.color.getHex();if(h==col(0xaaa89f).getHex()&&!o.geometry.attributes.color&&o.receiveShadow)o.material.color.copy(col(0x666d5c));if(h==col(0x8b8e8e).getHex())o.material.color.copy(col(0x686b6c));if(h==col(0x8f9a78).getHex())o.material.color.copy(col(0x5b6a45))}
   if(o.isInstancedMesh&&o.instanceColor&&o.material.alphaTest>.4){const c=o.instanceColor.array,mm=o.instanceMatrix.array;for(let i=0;i<c.length;i+=3){const g=c[i+1],y=Math.min(c[i],g*.72);const X=mm[i/3*16+12],Z=mm[i/3*16+14];if(X>26&&X<33&&Z>122&&Z<138){c[i]=1.25;c[i+1]=.42;c[i+2]=2;continue}c[i]=y*1.05;c[i+1]=g*1.02;c[i+2]=Math.max(c[i+2],g*.4)*1.7}o.instanceColor.needsUpdate=true}});};
 export default {

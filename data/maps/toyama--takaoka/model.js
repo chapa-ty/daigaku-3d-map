@@ -44,9 +44,6 @@ const wide=K=>{const {T,J,mat,col,C0,GM,G,X,X_,scene,hy,pts,flatR,mesh}=K;let sd
   const up=(P,m)=>{const N=[];for(let i=0;i<P.length/3;i++)N.push(0,1,0);add(geo(P,N),m)};up(E,two(0x54683f,{p:'grass'}));up(S,two(0x6f7071,{p:'asph'}));up(L,fade(mat(0xe6e6e0,{roughness:.9})));}
  // 田畑の区画
  (J.fld||[]).forEach(([c,L])=>{if(L.length){const k=c.map((v,i)=>Math.round(Math.min(255,v*.56+[14,22,10][i])));flatR(L,fade(mat((k[0]<<16)|(k[1]<<8)|k[2],{p:'soil',amt:.5})),-.2)}});
- // 近くの家の、傾いた屋根(寄棟)
- {const P=[],Q=[],RC=[0x34383d,0x4b413c,0x6e7174,0x4f6480,0x9a9a94,0x70483e].map(col);(J.hse||[]).forEach(([x,z,l,w,a,h,k])=>{const c=Math.cos(a),s=Math.sin(a),L=l/2+.5,W=w/2+.5,r=Math.max(.2,L-W),y=hy(x,z)+h-.05,t=y+W*.5,v=(u,q,Y)=>[x+c*u-s*q,Y,z+s*u+c*q],A=v(-L,-W,y),B=v(L,-W,y),D=v(L,W,y),E=v(-L,W,y),F=v(-r,0,t),H=v(r,0,t),o=RC[k];[[A,F,H],[A,H,B],[D,H,F],[D,F,E],[B,H,D],[E,F,A]].forEach(T3=>T3.forEach(p=>{P.push(...p);Q.push(o.r,o.g,o.b)}))});
-  if(P.length){const m=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.75,side:2});add(geo(P,null,Q),m,1)}}
  // 遠くの山: 近い丘、山、雪の残る高い山の3つの輪
  {const E0=c=>{const m=new T.MeshBasicMaterial({color:col(c),fog:false,transparent:true,depthWrite:false,vertexColors:true});return m},RR=[5600,5400,5200],cs=[0xffffff,0xffffff,0xffffff];
   const gr=new T.Group();[2,1,0].forEach((k,o)=>{const P=[],Q=[],I=[],N=360;for(let a=0;a<=N;a++){const t=a/N*6.28319,e=J.sky[a%N][k*2],hh=J.sky[a%N][k*2+1],R=RR[k],x=R*Math.sin(t),z=-R*Math.cos(t),y=Math.max(0,e)*R*1.15,sn=k==2?Math.max(0,Math.min(1,(hh-1500)/700)):0,b=k==2?[.42,.5,.62]:k==1?[.52,.62,.7]:[.5,.6,.64],tp=b.map((v,i)=>v+([.86,.9,.96][i]-v)*sn);P.push(x,-60,z,x,y*.55,z,x,y,z);Q.push(...b,...b,...tp);if(a<N){const i=a*3;I.push(i,i+3,i+1,i+1,i+3,i+4,i+1,i+4,i+2,i+2,i+4,i+5)}}
@@ -54,12 +51,10 @@ const wide=K=>{const {T,J,mat,col,C0,GM,G,X,X_,scene,hy,pts,flatR,mesh}=K;let sd
    // 時刻に合わせて明るさを変える。霞の色にとけこませる
    q.onBeforeRender=()=>{const f=scene.fog.color,l=Math.max(.06,Math.min(1,f.r*.3+f.g*.5+f.b*.2));m.color.setRGB(l*.75+f.r*.35,l*.75+f.g*.35,l*.75+f.b*.35)};gr.add(q)});scene.add(gr)}
 };
-// 建物ができたあとに1度だけ: 大学の外の家の屋根と、木の葉の色を変える
+// 建物ができたあとに1度だけ: 大学の外の地面と道、木の葉の色を変える(外の建物は、全キャンパス共通の簡単なブロックのまま)
 const late=K=>{if(late.on)return;late.on=1;const {T,J,scene,col}=K;
  // アメリカフウの並木: 上ほど細い円すい形(背の高い木の葉の形を、ここだけ先細りにする)
  {const G=new Set();scene.traverse(o=>{if(o.isInstancedMesh&&o.material.alphaTest>.3){const g=o.geometry;g.computeBoundingBox();if(g.boundingBox.max.y>15.5)G.add(g)}});G.forEach(g=>{const p=g.attributes.position,a=p.array;for(let i=0;i<p.count;i++){const y=a[i*3+1],f=Math.max(.1,1.42-1.27*Math.max(0,(y-3)/14.5));a[i*3]*=f;a[i*3+2]*=f}p.needsUpdate=true})}
- const RC=[0x3a3f45,0x554a44,0x8b8e90,0x4f6f96,0xcfcfca,0x7c4a40].map(col);let n=0;
- scene.children.forEach(G=>{const o=G.isGroup&&G.children.length==1&&G.children[0],a=o&&o.geometry&&o.geometry.attributes;if(!a||!a.color||!a.normal||a.normal.itemSize!=4)return;const N=a.normal.array,C=a.color.array;let up=false,c;for(let i=0;i<N.length/4;i++){const u=N[i*4+1]>100;if(!u){C[i*4]*=.8;C[i*4+1]*=.8;C[i*4+2]*=.79}if(u&&!up){c=RC[+(J.rc[n]||0)];n++}up=u;if(u){C[i*4]=c.r*255;C[i*4+1]=c.g*255;C[i*4+2]=c.b*255}}a.color.needsUpdate=true});
  scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&!o.isInstancedMesh){const h=o.material.color.getHex();if(h==col(0xaaa89f).getHex()&&!o.geometry.attributes.color&&o.receiveShadow)o.material.color.copy(col(0x666d5c));if(h==col(0x8b8e8e).getHex())o.material.color.copy(col(0x686b6c));if(h==col(0x8f9a78).getHex())o.material.color.copy(col(0x5b6a45))}
   if(o.isInstancedMesh&&o.instanceColor&&o.material.alphaTest>.4){const c=o.instanceColor.array,mm=o.instanceMatrix.array;for(let i=0;i<c.length;i+=3){const g=c[i+1],y=Math.min(c[i],g*.72);c[i]=y*1.05;c[i+1]=g*1.02;c[i+2]=Math.max(c[i+2],g*.4)*1.7}o.instanceColor.needsUpdate=true}});};
 // 校舎の部品: かべ=クリーム色のタイル(下の2mは茶色)、階段塔=茶色の箱と切妻の屋根
