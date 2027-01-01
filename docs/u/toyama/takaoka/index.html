@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>富山大学 高岡キャンパス｜大学3Dマップ</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="富山大学（国立・富山県）の高岡キャンパスを3Dマップで紹介。15棟の名前と紹介を見ながら、構内を自由に飛び回れます。"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap"><style>:root{color-scheme:light;--ink:#13242e;--soft:#50636e;--foam:#8fd0ee;--foam2:#d9eff9;--line:#ccd6db;--red:#c93420}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.8 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip;line-break:strict}
+a{color:inherit;text-underline-offset:.25em}
+h1,h2,h3{margin:0;line-height:1.3;font-weight:900;text-wrap:balance;word-break:auto-phrase}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.2}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:19px}
+p{margin:0;max-width:38em}ul{list-style:none;margin:0;padding:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.band{padding:clamp(40px,6vw,84px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.foam{background:var(--foam)}.pale{background:var(--foam2)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;padding:8px max(5vw,16px,calc(50% - 620px));background:#fff}
+header a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+header .logo{font-weight:900;font-size:19px}nav{display:flex;gap:20px}nav a:hover,nav [aria-current]{text-decoration:underline;text-decoration-thickness:3px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);align-items:center;padding-left:max(5vw,16px,calc(50% - 620px))}
+.hero>div:first-child{padding-block:40px;display:grid;gap:22px;justify-items:start}
+.hero .viewer{height:min(76vh,660px);min-height:420px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:6px 22px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;border:2px solid var(--ink)}
+.btn.alt{background:transparent;color:var(--ink)}.btn:hover{background:var(--red);border-color:var(--red);color:#fff}
+.viewer{position:relative;overflow:hidden;cursor:grab}.viewer:active{cursor:grabbing}.viewer canvas{display:block;position:absolute;inset:0}
+.load{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center}
+.pin{position:absolute;left:-14px;top:-14px;width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer}
+.pin::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff;border:3px solid var(--ink)}.pin:hover::after,.pin.on::after{background:var(--red);inset:5px}
+.tip{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap}
+.tip:not(:empty){margin:-52px 0 0 -2.5em;background:var(--ink);color:#fff;font-weight:700;font-size:15px;line-height:1;padding:9px 12px}
+.whole{position:absolute;right:16px;bottom:16px;min-width:64px;height:44px;border:0;background:#fff;cursor:pointer;font-weight:700}.whole:hover{background:var(--foam2)}
+.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);color:#fff;font-weight:700;padding:10px 16px;pointer-events:none;width:max-content;max-width:calc(100% - 32px);text-align:center}
+.side h2{font-size:17px;margin-top:22px}.side h2:first-child{margin-top:0}.side .seg{margin-top:8px}.side dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:8px 0 14px;font-size:15px}.side dt{font-weight:700}.side dd{margin:0}
+.side .c-pc{display:none}@media(hover:hover) and (pointer:fine){.side .c-sp{display:none}.side dl.c-pc{display:grid}.side span.c-pc{display:inline}}
+.note{font-size:14px;color:var(--soft)}.hero .note,.foam .note{color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,80px);margin-top:32px}
+.two h3{font-size:24px;margin-bottom:10px}.two li{padding:12px 0;border-top:1px solid var(--line)}.two ul{margin-top:18px}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:32px;gap:4px}
+.plan li{background:#fff;padding:22px}.plan b{display:block;font-size:clamp(26px,3.4vw,40px);font-weight:900;line-height:1.3}
+.tour{display:grid;grid-template-columns:minmax(0,1fr) 360px;background:var(--foam)}
+.tour .viewer{height:min(78vh,700px);min-height:440px}
+.side{background:#fff;padding:20px max(5vw,16px) 28px 24px;display:grid;gap:14px;align-content:start}
+.seg{display:flex;flex-wrap:wrap}.seg button{min-height:44px;padding:4px 14px;background:#fff;border:1px solid var(--ink);margin-right:-1px;cursor:pointer}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.side li{border-bottom:1px solid var(--line)}
+.side li button{width:100%;min-height:46px;text-align:left;border:0;background:none;padding:8px 0;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;gap:12px}
+.side li button small{font-weight:500;font-size:13px;color:var(--soft)}.side li button:hover{color:var(--red)}
+.side li button[aria-expanded=true]{color:var(--red)}.side li p{display:none;padding-bottom:12px;font-size:15px}.side [aria-expanded=true]+p{display:block}
+#finder{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:end;margin:28px 0 12px}
+#finder label,#finder .lab{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+#q,#area{height:46px;border:1px solid var(--ink);background:#fff;border-radius:0;padding:0 12px;font-size:16px}#q{width:min(300px,86vw)}
+.area{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 32px;padding:26px 0;border-top:2px solid var(--ink)}
+.area ul{columns:3 230px;column-gap:28px}.area li{break-inside:avoid}
+.area li a{display:block;padding:9px 0;text-decoration:none;line-height:1.45;border-bottom:1px solid var(--line)}.area li a:hover{color:var(--red)}
+.area small{display:block;font-size:13px;color:var(--soft)}.area .open{color:var(--red);font-weight:700}
+.crumb{font-size:14px;margin-bottom:18px}
+.facts{display:grid;grid-template-columns:7em minmax(0,1fr);margin:0;max-width:640px}.facts>*{padding:12px 0;border-top:1px solid var(--line);margin:0}.facts dt{font-weight:700}.facts dd{overflow-wrap:anywhere}
+.stack>*+*{margin-top:18px}
+.empty{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}.empty svg{width:100%;height:auto;display:block}
+footer{background:var(--ink);color:#fff;padding:36px max(5vw,16px) 44px}footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}footer a{display:inline-block;padding:8px 0;margin-right:20px}footer p{font-size:14px}
+@media(max-width:860px){.hero,.tour,.empty,.area{grid-template-columns:minmax(0,1fr)}.hero{padding-left:0}.hero>div:first-child{padding:36px max(5vw,16px) 0}
+.hero .viewer,.tour .viewer{height:92vw;max-height:560px;min-height:340px}.side{padding:20px max(5vw,16px) 32px}}
+@media(max-width:600px){.two,.plan{grid-template-columns:minmax(0,1fr)}nav{gap:18px;font-size:15px}header{padding-block:6px}}
+/* 自由に飛び回れるキャンパス(src/campus.js)。画面全体を使う */
+.campus{position:fixed;inset:0;z-index:20;overflow:hidden;background:#bcd6e6;font-size:15px;line-height:1.6;--e:max(12px,env(safe-area-inset-left))}
+.c-v{position:absolute;inset:0;overflow:hidden}.c-v canvas{position:absolute;inset:0;display:block;touch-action:none;outline:none}.fine .c-v canvas{cursor:grab}.fine .c-v canvas:active{cursor:grabbing}
+.c-msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+.campus button{cursor:pointer;min-height:44px;padding:4px 14px;background:#fff;border:0;font-weight:700;line-height:1.2}.campus button:hover{background:var(--foam2)}
+.c-bar{position:absolute;left:var(--e);top:12px;display:flex;background:#fff;align-items:stretch}.c-bar h1{font-size:16px;line-height:1.2;align-self:center;padding:0 6px;white-space:nowrap}.c-bar small{font-size:12px;font-weight:700;display:block}
+.c-camp{appearance:none;display:block;margin:-20px -6px -4px;padding:20px 24px 4px 6px;border:0;border-radius:0;color:var(--ink);font:inherit;cursor:pointer;background:linear-gradient(45deg,transparent 50%,var(--ink) 50%) right 11px bottom 10px/5px 5px no-repeat,linear-gradient(-45deg,transparent 50%,var(--ink) 50%) right 6px bottom 10px/5px 5px no-repeat}
+.c-bar [aria-expanded=true]{background:var(--ink);color:#fff}
+.c-tmw{position:absolute;right:12px;top:12px;background:#fff}.c-tmw::after{content:'';position:absolute;right:13px;top:18px;width:7px;height:7px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.c-tm{appearance:none;height:44px;min-width:84px;padding:0 32px 0 14px;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.c-cr{position:absolute;right:0;bottom:0;max-width:100%;padding:3px 8px;background:#ffffffd9;font-size:12px;line-height:1.5}
+.c-labs span{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;visibility:hidden;line-height:1;background:#fff}
+.c-labs .b{font-size:12px;padding:4px 5px}.c-labs .a{font-size:14px;font-weight:700;padding:6px 8px;background:var(--ink);color:#fff}
+.c-labs .on{font-size:13px;font-weight:700;padding:5px 6px;background:var(--red);color:#fff}
+.c-d,.c-panel{position:absolute;left:var(--e);top:68px;width:350px;max-width:calc(100% - 24px);background:#fff;padding:16px 18px;overflow-y:auto;overscroll-behavior:contain}
+.c-d{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;max-height:calc(100% - 110px)}.c-d h2{font-size:21px}.c-d .m{color:var(--soft);font-size:13px;margin:4px 0 6px}.c-d button{border:1px solid var(--ink);font-size:14px;padding:4px 10px}
+.c-panel{z-index:2;max-height:calc(100% - 80px);box-shadow:0 6px 24px #13242e40}.c-panel h2{font-size:15px;margin:18px 0 4px}.c-panel details{border-top:1px solid var(--line)}.c-panel summary{min-height:44px;padding:9px 0;font-weight:700;cursor:pointer}.c-panel details p{margin-bottom:10px}.c-panel p{overflow-wrap:anywhere}
+.campus .c-x{width:44px;padding:0;font-size:24px;font-weight:500}.c-menu>.c-x{float:right;margin:-8px -10px 0 0}.c-menu>h2:first-of-type{margin-top:4px}
+.c-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px;clear:both}.campus .c-views button,.campus .c-acts button{border:1px solid var(--line);padding:4px}.campus .c-views [aria-pressed=true]{background:var(--ink);color:#fff}
+.c-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:18px}.c-links{display:flex;gap:20px;border-top:1px solid var(--line);padding-top:8px}.c-links a{display:inline-flex;align-items:center;min-height:44px}
+.c-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center}.c-form label{grid-column:1/-1;font-weight:700}.c-q{height:44px;border:1px solid var(--ink);border-radius:0;background:#fff;padding:0 12px;font-size:16px}.c-none{margin-top:14px}
+.c-find h2{color:var(--soft);font-size:13px}.campus .c-find li button{width:100%;padding:4px 0;text-align:left;border-bottom:1px solid var(--line)}.campus .c-find li button:hover,.c-find [aria-pressed=true]{color:var(--red);background:none}.c-find li p{display:none}
+.c-guide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px);padding:18px 22px;background:#fff;box-shadow:0 6px 24px #13242e40}.c-guide h2{font-size:18px}
+.c-guide dl{display:grid;grid-template-columns:auto auto;gap:6px 18px;margin:12px 0 16px;line-height:1.5}.c-guide dt{font-weight:700}.c-guide dd{margin:0}.campus .c-guide button{width:100%;border:1px solid var(--ink)}
+.campus.fine .c-sp,.campus:not(.fine) .c-pc{display:none}
+@media(max-width:600px){.c-camp{padding-right:18px}.c-bar h1{font-size:14px;padding:0 2px}.c-bar small{font-size:11px}.c-bar button{padding:4px 11px}.c-d{padding:12px 14px;max-height:36%;font-size:14px}.c-d h2{font-size:18px}.c-cr{font-size:11px}}
+</style></head><body><main><section class="campus" data-map="toyama--takaoka" data-base="../../../maps/toyama--takaoka/" data-v="?v=myckmgci"><div class="c-v"><div class="c-msg" role="status">3Dマップを読み込み中</div><div class="c-labs"></div></div>
+<div class="c-bar"><button type="button" class="c-menub" aria-expanded="false">メニュー</button><h1><small>富山大学</small> <select class="c-camp" aria-label="キャンパス" autocomplete="off"><option value="../../../u/toyama/">五福キャンパス</option><option value="../../../u/toyama/takaoka/" selected>高岡キャンパス</option></select></h1><button type="button" class="c-findb" aria-expanded="false">検索</button></div>
+<div class="c-tmw" hidden><select class="c-tm" aria-label="時間帯"><option value="0">昼</option><option value="1">夕方</option><option value="2">夜</option></select></div><div class="c-d" hidden aria-live="polite"></div>
+<p class="c-cr">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>・<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>のデータを加工</p>
+<div class="c-guide" hidden><h2>操作方法</h2><dl class="c-pc"><dt>ドラッグ</dt><dd>地図をつかんで移動</dd><dt>つまむ・広げる</dt><dd>拡大・縮小</dd><dt>2本指で滑らせる</dt><dd>画面の中央を中心に、上下左右へ回り込む</dd><dt>クリック</dt><dd>建物に近づいて紹介</dd></dl><dl class="c-sp"><dt>1本指</dt><dd>地図をつかんで移動</dd><dt>つまむ・広げる</dt><dd>拡大・縮小</dd><dt>2本指で滑らせる</dt><dd>画面の中央を中心に、上下左右へ回り込む</dd><dt>建物をタップ</dt><dd>近づいて紹介</dd></dl><button type="button" class="c-gclose">閉じる</button></div>
+<div class="c-panel c-find" hidden><form class="c-form" role="search"><label for="q-toyama--takaoka">建物を検索</label><input class="c-q" id="q-toyama--takaoka" type="search" placeholder="例：図書館" autocomplete="off"><button type="button" class="c-x" aria-label="閉じる">×</button></form><p class="c-none" hidden>その名前の建物は見つかりません。</p>
+<section><h2>正面広場と中庭のまわり</h2><ul><li><button type="button" data-b="a1" aria-pressed="false">A棟（管理棟）</button><p>事務室や保健管理センターがある、キャンパスの玄関口の棟。正面の広場に沿って、四角い柱の並ぶ回廊が続きます。</p></li><li><button type="button" data-b="a2" aria-pressed="false">H棟（講義演習棟）</button><p>講義室のほか、食堂、売店、講堂が入る棟。南西の角は、講堂の形に合わせて大きく丸くなっています。</p></li><li><button type="button" data-b="a3" aria-pressed="false">ツママホール（エントランス）</button><p>正面の広場と中庭のあいだにある玄関ホール。2階分の高さの柱とガラスが、両側の棟をつないでいます。</p></li><li><button type="button" data-b="a4" aria-pressed="false">F棟（芸術文化図書館）</button><p>芸術と文化の本がそろう図書館。中庭に面して、2階分の高さの大きなガラス窓が並びます。</p></li><li><button type="button" data-b="a5" aria-pressed="false">C棟</button><p>中庭の東にある4階建ての棟。1階にコミュニケーションセンターがあり、まん中に小さな吹き抜けの庭があります。</p></li><li><button type="button" data-b="a6" aria-pressed="false">E棟</button><p>キャンパスの北寄りにある4階建ての棟。建築や金属材料の製図室、ゼミ室、実験室が入っています。</p></li></ul></section><section><h2>制作と研究の棟</h2><ul><li><button type="button" data-b="b1" aria-pressed="false">B1棟</button><p>絵画や彫刻の制作室がある棟。A棟から東へ、廊下でまっすぐ続いています。</p></li><li><button type="button" data-b="b2" aria-pressed="false">B2棟</button><p>こげ茶色の金属屋根がかかった平屋の制作棟。B1棟の廊下の先にあります。</p></li><li><button type="button" data-b="b3" aria-pressed="false">D棟</button><p>木工、金工、漆の工房が入る、H字形の平屋の棟。屋根のまん中に、光を取り入れる高い窓があります。南東の角の、茶色い屋根の煙突4本が目印です。</p></li><li><button type="button" data-b="b4" aria-pressed="false">エネルギー棟</button><p>B2棟の東にある設備の棟。高い塔が1本立っています。</p></li><li><button type="button" data-b="b5" aria-pressed="false">軽金属材料共同研究棟</button><p>アルミニウムなど、軽い金属の材料を研究する新しい棟。2023年にできた3階建てで、こげ茶のたてルーバーと、南の面のアルミの板が目印です。</p></li></ul></section><section><h2>体育施設と会館</h2><ul><li><button type="button" data-b="c1" aria-pressed="false">G棟（体育館）</button><p>体育室と課外活動の部屋が入る棟。中庭に面した2階建ての部分と、大きな屋根の体育室が並びます。</p></li><li><button type="button" data-b="c2" aria-pressed="false">J棟（災害対策プラザ）</button><p>テニスコートのとなりにある白い2階建ての棟。</p></li><li><button type="button" data-b="c3" aria-pressed="false">体育器具庫</button><p>多目的グラウンドの西の端にある、細長い白い器具庫。</p></li><li><button type="button" data-b="c4" aria-pressed="false">洗心苑</button><p>用水をわたった先の庭にある、2階建ての小さな宿泊施設。角の丸い高い壁が目印で、まわりに桜が並びます。</p></li></ul></section></div>
+<div class="c-panel c-menu" hidden><button type="button" class="c-x" aria-label="閉じる">×</button><h2>見る場所</h2><div class="c-views" role="group" aria-label="見る場所"></div><div class="c-acts"><button type="button" class="c-help">操作方法</button><button type="button" class="c-lb">建物名を隠す</button></div>
+<h2>このマップについて</h2><p>大学の公式サイトではありません。建物の形や位置は、実際と違うことがあります。入試や見学の最新情報は、大学の公式サイトで確認してください。</p>
+<details><summary>細かい操作</summary><p>パソコンでは、ドラッグで地図をつかんで動かします。タッチパッドでは、2本指をつまむ・広げると拡大・縮小します。2本指をそろえて滑らせると、画面の中央を中心に、上下左右へ回り込みます。マウスでは、ホイールで拡大・縮小、右ボタンのドラッグで回り込みます。</p><p>スマホでは、1本指で地図をつかんで動かします。2本指を広げる・つまむで拡大・縮小、そろえて滑らせると画面の中央を中心に、上下左右へ回り込みます。ひねっても左右に回ります。</p><p>建物か建物の名前を押すと、近くへ移動して紹介が出ます。建物名を隠している間は、建物を押しても動きません。</p></details>
+<details><summary>実物との違い</summary><p>建物の位置と形は、国土地理院の航空写真、OpenStreetMap、大学のキャンパスマップをもとにしています。高さは、写真に写った影の長さと階数からの推定です。</p><p>B1棟、B2棟、D棟、エネルギー棟の1階の窓や出入口と、J棟、体育器具庫、軽金属材料共同研究棟の西と北の面は推定です。</p><p>木の本数と種類、広場の花壇、駐車場の車、屋上の機械は、写真を参考にしたおおよその姿です。</p><p>大学の外の家や施設は、高さと屋根の形を推定しています。</p></details><details><summary>出典</summary><p>地図データ © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>（ODbL）。建物の位置、木、地面、林は国土地理院「<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>（全国最新写真）」、土地の高さは同「標高タイル」を加工して作成。大学の外の建物と道は国土地理院「ベクトルタイル提供実験」を加工して作成。建物名は<a href="https://www.u-toyama.ac.jp/access/campus-access/takaoka/">高岡キャンパスマップ</a>から。</p></details>
+<details><summary>大学の情報</summary><p>国立大学、本部は富山県。学部と大学院があります。<br><a href="https://www.u-toyama.ac.jp/">富山大学の公式サイト</a></p></details>
+<p class="c-links"><a href="../../../list/">大学一覧へ</a><a href="../../../about/">このサイトについて</a></p></div></section></main><script type="application/json" id="map-toyama--takaoka">{"name":"富山大学 高岡キャンパス","campus":"高岡キャンパス","num":false,"bound":[-480,480,-520,420],"haze":[760,1290],"zone":{"a":"正面広場と中庭のまわり","b":"制作と研究の棟","c":"体育施設と会館"},"view":{"all":["全体",[190,190,310],[-5,0,-40],null,[[470,520,560],[0,0,-60]]],"front":["正面の広場",[-2.7,7,122],[-2.7,4,50],50],"court":["中庭",[-15,8,17],[6,6,-16],62],"lib":["図書館",[-9,5,4],[-2,4,-18],60],"work":["制作の棟",[128,34,74],[84,3,2],48],"west":["体育館と駐車場",[-132,36,66],[-62,3,-10],50],"north":["グラウンドとテニスコート",[-20,70,-70],[-40,0,-190],52],"top":["真上",[0,690,-88],[0,0,-90],null,[[0,1050,-88],[0,0,-90]]]},"area":[["正門",-3,6,109,1],["東門",125,6,108,1],["西門",-141,6,10,1],["A棟",26,17,55],["H棟",-42,15,50],["B棟",50,15,30],["C棟",37,26,-12],["D棟",90,14,-22],["E棟",35,26,-51],["芸術文化図書館",-2,17,-30],["体育館",-56,16,-11],["災害対策プラザ",-92,12,-133],["軽金属材料共同研究棟",108,17.5,-152],["洗心苑",-28,11.5,-250],["多目的グラウンド",8,7,-170],["テニスコート",-106,8,-181],["開放広場",-100,8,82]]}</script><script src="../../../maps/toyama--takaoka/model.js?v=myckmgci"></script><script src="../../../campus.js?v=myckmgci"></script></body></html>

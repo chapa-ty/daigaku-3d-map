@@ -67,7 +67,7 @@ wood:`float r=fract(q.x/.12);c*=.85+.3*h21(vec2(floor(q.x/.12),1.));c*=.9+.2*fbm
 const mat=(c,o={})=>{const {p,amt=1,env,...k}=o,m=new T.MeshStandardMaterial({color:col(c),roughness:.86,metalness:0,envMapIntensity:env==null?.55:env,...k});
  if(p){m.onBeforeCompile=s=>{s.uniforms.uAmt={value:amt};s.vertexShader='varying vec3 vWP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 wp4=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp4=instanceMatrix*wp4;\n#endif\nvWP=(modelMatrix*wp4).xyz;');
   s.fragmentShader='uniform float uAmt;varying vec3 vWP;\n'+NOISE+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-{vec3 N0=normalize(cross(dFdx(vWP),dFdy(vWP)));bool vert=abs(N0.y)<.6;vec2 tn=normalize(vec2(-N0.z,N0.x)+1e-5);vec2 q=vert?vec2(dot(vWP.xz,tn),vWP.y):vWP.xz;float amt=uAmt;vec3 c=diffuseColor.rgb;${PAT[p]}diffuseColor.rgb=c;}`)};m.customProgramCacheKey=()=>p}return m};
+{vec3 N0=normalize(cross(dFdx(vWP),dFdy(vWP)));bool vert=abs(N0.y)<.6;vec2 tn=normalize(vec2(-N0.z,N0.x)+1e-5);vec2 q=vert?vec2(dot(vWP.xz,tn),vWP.y):vWP.xz;float amt=uAmt;vec3 c=diffuseColor.rgb;${PAT[p]||''}diffuseColor.rgb=c;}`)};m.customProgramCacheKey=()=>p}return m};
 // 窓ガラス: 1枚ごとに色と、夜に点くかどうかを持つ
 const NIGHT={value:0};const glassMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.09,metalness:.35,envMapIntensity:1.35});
 glassMat.onBeforeCompile=s=>{s.uniforms.uNight=NIGHT;s.vertexShader='attribute float aLit;varying float vLit;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLit=aLit;');s.fragmentShader='uniform float uNight;varying float vLit;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=uNight*step(.52,vLit)*mix(vec3(1.,.72,.38),vec3(.8,.92,1.),step(.8,vLit))*(.35+1.1*fract(vLit*37.));')};
@@ -441,7 +441,7 @@ const LIST=id=>EL.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-p
 const ZONE=INFO.zone;
 const tag=(n,t,c,p)=>{const e=document.createElement(n);if(t)e.textContent=t;if(c)e.className=c;p.append(e);return e};
 const pick=id=>{if(sel)O[sel].el.className='b';sel=id&&names?id:null;const d=$('d');d.innerHTML='';d.classList.toggle('on',!!sel);LIST(sel);dirty=true;d.hidden=!sel;if(!sel)return;
- O[id].el.className='on';const b=O[id].b,f=Math.max(...b.parts.map(q=>q.f)),n=b.parts.length,L=tag('div','','',d);tag('h2',b.name,'',L);tag('p',[/\d/.test(id)?id.toUpperCase():'',ZONE[id[0]],f?(n>1&&Math.min(...b.parts.map(q=>q.f))!=f?'最も高い所で':'')+f+'階建て（モデル）':''].filter(Boolean).join('・'),'m',L);tag('p',b.text,'',L);const x=tag('button','閉じる','',d);x.setAttribute('aria-label','紹介を閉じる');x.onclick=()=>{pick(null);cv.focus({preventScroll:true})}};
+ O[id].el.className='on';const b=O[id].b,f=Math.max(...b.parts.map(q=>q.f)),n=b.parts.length,L=tag('div','','',d);tag('h2',b.name,'',L);tag('p',[INFO.num!==false&&/\d/.test(id)?id.toUpperCase():'',ZONE[id[0]],f?(n>1&&Math.min(...b.parts.map(q=>q.f))!=f?'最も高い所で':'')+f+'階建て（モデル）':''].filter(Boolean).join('・'),'m',L);tag('p',b.text,'',L);const x=tag('button','閉じる','',d);x.setAttribute('aria-label','紹介を閉じる');x.onclick=()=>{pick(null);cv.focus({preventScroll:true})}};
 // 建物の全体が見え、手前の建物に隠れにくい向きを選んで飛ぶ
 const clear=(c,p,id)=>{const l=Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2]),n=Math.ceil(l/4);for(let i=1;i<n;i++){const t=i/n,x=lerp(c[0],p[0],t),y=lerp(c[1],p[1],t),z=lerp(c[2],p[2],t);if(TER&&y<hy(x,z)-.5)return 0;if(y<MT&&all.some(a=>a.id!=id&&y<a.y+a.h+.5&&x>a.bb[0]&&x<a.bb[1]&&z>a.bb[2]&&z<a.bb[3]&&inR(x,z,a.R)))return 0}const dx=p[0]-c[0],dz=p[2]-c[2],L=dx*dx+dz*dz;return TR_.some(q=>{const t=((q[0]-c[0])*dx+(q[1]-c[2])*dz)/L;if(t<=0||t>=.97)return false;const y=lerp(c[1],p[1],t)-hy(q[0],q[1]);return y<q[3]&&y>q[3]*.25&&Math.hypot(c[0]+dx*t-q[0],c[2]+dz*t-q[1])<q[2]*.85})?.35:1};let TR_=[];
 const focus=id=>{const P=O[id].b.parts,bb=[1e9,-1e9,1e9,-1e9];let H=0;const Y0=Math.min(...P.map(q=>q.y));P.forEach(q=>{H=Math.max(H,q.y-Y0+q.h);q.R[0].forEach(([x,z])=>{bb[0]=Math.min(bb[0],x);bb[1]=Math.max(bb[1],x);bb[2]=Math.min(bb[2],z);bb[3]=Math.max(bb[3],z)})});
@@ -521,7 +521,7 @@ $('q').addEventListener('input',filter);$('form').addEventListener('submit',e=>{
 EL.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;if(!names)$('lb').click();open('');$('q').blur();choose(b.dataset.b)});
 $('tm').onchange=()=>setTime(+$('tm').value);
 // 同じ大学の別のキャンパスへ。戻ってきたときに、選択が行き先のまま残らないようにする
-const camp=$('camp');if(camp){camp.onchange=()=>{location.href=camp.value};addEventListener('pageshow',()=>camp.querySelectorAll('option').forEach(o=>o.selected=o.defaultSelected))}
+const camp=$('camp');if(camp){camp.onchange=()=>{location.href=camp.value};const now=()=>camp.querySelectorAll('option').forEach(o=>o.selected=o.defaultSelected);now();addEventListener('pageshow',now)}
 $('lb').onclick=()=>{names=!names;$('lb').textContent=names?'建物名を隠す':'建物名を出す';pick(null)};pick(null);
 box.prepend(cv);size();view('all',1);tick(0);setTime(0);cv.style.visibility='hidden';await warm();cv.style.visibility='';$('tmw').hidden=false;
 // 操作の説明: 初めて開いたときに出す。マップを触るか「閉じる」で消え、「操作方法」でまた出る
