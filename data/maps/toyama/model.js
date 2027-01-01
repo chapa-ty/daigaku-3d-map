@@ -182,7 +182,7 @@ ground(K){
   const {T,J,mat,C0,GM,mesh,slabR,flatR,pts,scene,X,HEDGE,WL,sheet,run,beam}=K;
 {const el=(x,z,a,b,n=48)=>{const r=[];for(let i=0;i<n;i++)r.push(x+Math.cos(i/n*6.2832)*a,z+Math.sin(i/n*6.2832)*b);return r},rc=(x0,x1,z0,z1)=>[x0,z0,x1,z0,x1,z1,x0,z1],tile=mat(0xcfd0cb,{p:'paver'}),org=mat(0xb98a62,{p:'paver'}),brn=mat(0x7d5a4a,{p:'paver'}),pch=mat(0xb79f90,{p:'paver'}),brick=mat(0xa88270,{p:'paver'});
  // 図書館前: れんが敷きと、大きな木の島をまわる車の回転路
- flatR([[rc(15.5,24.5,-207.4,-170)],[rc(38,47,-181,-168)]],brick,.056);flatR([[el(36.5,-190.5,16,10.8),el(36.5,-190.5,10.4,5.5)]],GM.as,.066);
+ flatR([[rc(15.5,24.5,-207.4,-170)],[[38,-181,45.6,-181,45.6,-173,44,-171.6,41.5,-169.5,38,-168.1]]],brick,.056);flatR([[el(36.5,-190.5,16,10.8),el(36.5,-190.5,10.4,5.5)]],GM.as,.066);
  {const R=[el(36.5,-190.5,10.6,5.7),el(36.5,-190.5,10.1,5.2)].map(pts);slabR(R,.2,.02,C0.wtile,scene,false);flatR([[el(36.5,-190.5,10.2,5.3)]],GM.gr,.13)}
  for(let i=0;i<13;i++){const a=2.1+i*.17,x=36.5+Math.cos(a)*16.1,z=-190.5+Math.sin(a)*10.9;X.box('curb',x,.09,z,2.5,.17,.2,Math.atan2(-Math.cos(a)*10.9,-Math.sin(a)*16.1))}
  for(let i=0;i<7;i++)HEDGE.push([15.6,-205.6+i*2.5,.95,.95,4,0,0]);[-201.5,-195.5].forEach(z=>{X.box('wood',17.1,.46,z,.5,.08,2.4);[-.8,.8].forEach(o=>X.box('curb',17.1,.21,z+o,.4,.42,.3))});
